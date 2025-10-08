@@ -1,0 +1,27 @@
+{
+  "name": "pixpro-back-end",
+  "version": "1.0.0",
+  "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end/issues"
+  },
+  "homepage": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end#readme",
+  "devDependencies": {
+    "@types/node": "^24.6.2",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
