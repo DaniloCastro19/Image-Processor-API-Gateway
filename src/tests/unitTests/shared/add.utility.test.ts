@@ -13,7 +13,6 @@ describe("Add numbers Happy Path tests", () => {
 });
 
 // Edge Case tests suite
-
 describe("Add numbers Edge Cases tests", () => {
     test("Adding zero leaves unchanged" , () => {
         expect(add(123,0)).toBe(123);
