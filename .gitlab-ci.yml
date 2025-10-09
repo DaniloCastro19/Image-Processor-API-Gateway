@@ -10,4 +10,13 @@ lint:
   script:
     - echo "Running Eslint for code quality..."
     - npm ci
-    - npm run lint
+    - npm run lint > lint.log || true
+    - echo "LINT_ERRORS=$(grep -c 'error' lint.log)" > lint.env
+    - echo "LINT_WARNINGS=$(grep -c 'warning' lint.log)" >> lint.env
+    - if [ "LINT_ERRORS" -gt 0 ]; then echo "Lint errors detected!"; exit 1; fi
+  artifacts:
+    when: always
+    reports:
+      dotenv: lint.env
+    expire_in: 1h
+  allow_failure: false
