@@ -11,9 +11,10 @@ lint:
     - echo "Running Eslint for code quality..."
     - npm ci
     - npm run lint > lint.log || true
-    - echo "LINT_ERRORS=$(grep -c 'error' lint.log)" > lint.env
-    - echo "LINT_WARNINGS=$(grep -c 'warning' lint.log)" >> lint.env
-    - if [ "LINT_ERRORS" -gt 0 ]; then echo "Lint errors detected!"; exit 1; fi
+    - echo "LINT_ERRORS=$(grep -c 'error' lint.log || echo 0)" > lint.env
+    - echo "LINT_WARNINGS=$(grep -c 'warning' lint.log || echo 0)" >> lint.env
+    - LINT_ERROR_COUNT=$(grep -c 'error' lint.log || echo 0)
+    - if [ "$LINT_ERROR_COUNT" -gt 0 ]; then echo "Lint errors detected..."; exit 1; fi
   artifacts:
     when: always
     reports:
