@@ -1,0 +1,13 @@
+stages:
+  - lint
+  - prepare
+  - test
+
+
+lint:
+  stage: lint
+  image: node:22
+  script:
+    - echo "Running Eslint for code quality..."
+    - npm ci
+    - npm run lint
