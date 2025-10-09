@@ -9,6 +9,11 @@ API Gateway for Pix Pro App
 - NodeJs (20 or Higher).
 - Docker Engine.
 
+
+### Enviroment variables
+
+The project depends on some enviroment variables. If you are running locally, create a `.env` file at the root for these variables and check the `.env.example` file to create the enviroment variable. 
+
 ### Install dependencies
 ```
 npm install
@@ -18,10 +23,6 @@ npm install
 ```
 docker-compose up -d
 ```
-
-### Enviroment variables
-
-The project depends on some enviroment variables. If you are running locally, create a `.env` file at the root for these variables and check the `.env.example` file to create the enviroment variable. 
 
 ## Run the project
 
