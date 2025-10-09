@@ -9,7 +9,9 @@
     "dev": "nodemon",
     "test": "jest",
     "test:watch": "jest --watch",
-    "coverage": "jest --coverage"
+    "coverage": "jest --coverage",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
+
   },
   "repository": {
     "type": "git",
