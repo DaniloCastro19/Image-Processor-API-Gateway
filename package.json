@@ -10,8 +10,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "coverage": "jest --coverage",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
-
+    "lint": "eslint ."
   },
   "repository": {
     "type": "git",
@@ -25,10 +24,14 @@
   },
   "homepage": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end#readme",
   "devDependencies": {
+    "@eslint/js": "^9.37.0",
     "@types/express": "^5.0.3",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.6.2",
+    "@typescript-eslint/eslint-plugin": "^8.46.0",
+    "@typescript-eslint/parser": "^8.46.0",
     "eslint": "^9.37.0",
+    "globals": "^16.4.0",
     "jest": "^30.2.0",
     "nodemon": "^3.1.10",
     "ts-jest": "^29.4.4",
