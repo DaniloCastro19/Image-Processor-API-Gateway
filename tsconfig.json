@@ -1,8 +1,10 @@
 {
     "compilerOptions": {
         "target": "es2022",
-        "module": "commonjs",
+        "module": "esnext",
         "rootDir": "./src",
+        "types": ["jest"],
+        "moduleResolution": "node",
         "baseUrl": "./",
         "outDir": "./dist",
         "removeComments": true,

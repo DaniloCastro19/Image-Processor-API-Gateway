@@ -3,8 +3,13 @@
   "version": "1.0.0",
   "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
   "main": "dist/server.js",
+  "type": "module",
   "scripts": {
-    "dev": "nodemon"
+    "build": "tsc",
+    "dev": "nodemon",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "coverage": "jest --coverage"
   },
   "repository": {
     "type": "git",
@@ -13,15 +18,22 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end/issues"
   },
   "homepage": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end#readme",
   "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.6.2",
+    "jest": "^30.2.0",
     "nodemon": "^3.1.10",
+    "ts-jest": "^29.4.4",
     "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
   }
 }
