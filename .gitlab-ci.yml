@@ -10,18 +10,23 @@ lint:
   script:
     - echo "Running Eslint for code quality..."
     - npm ci
-    - npm run lint > lint.log || true
-    - LINT_ERROR_COUNT=$(grep -c 'error' lint.log || echo 0)
-    - LINT_WARNING_COUNT=$(grep -c 'warning' lint.log || echo 0)
-    - echo "LINT_ERRORS=${LINT_ERROR_COUNT}" > lint.env
-    - echo "LINT_WARNINGS=${LINT_WARNING_COUNT}" >> lint.env
-    - echo "Errors found:${LINT_ERROR_COUNT}, Warnings found:${LINT_WARNING_COUNT}"
-    - if [ "${LINT_ERROR_COUNT}" -gt 0 ]; then echo "Lint errors detected..."; cat lint.log; exit 1; fi
+    - npm run lint 2>&1 | tee lint.log || true
+    - |
+      LINT_ERROR_COUNT=$(grep -o 'error' lint.log | wc -l)
+      LINT_WARNING_COUNT=$(grep -o 'warning' lint.log | wc -l)
+      echo "LINT_ERRORS=${LINT_ERROR_COUNT}" > lint.env
+      echo "LINT_WARNINGS=${LINT_WARNING_COUNT}" >> lint.env
+      echo "Errors found: ${LINT_ERROR_COUNT}, Warnings found: ${LINT_WARNING_COUNT}"
+      if [ ${LINT_ERROR_COUNT} -gt 0 ]; then
+        echo "Lint errors detected!"
+        cat lint.log
+        exit 1
+      fi
   artifacts:
     when: always
-    reports:
-      dotenv: lint.env
     paths:
       - lint.log
+    reports:
+      dotenv: lint.env
     expire_in: 1h
   allow_failure: false
