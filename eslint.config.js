@@ -4,7 +4,7 @@ import tsParser from '@typescript-eslint/parser';
 import globals from 'globals';
 
 export default [
-js.configs.recommended,
+    js.configs.recommended,
     {
         files: ['**/*.ts', '**/*.tsx', '**/*.js'],
         languageOptions: {
@@ -23,9 +23,21 @@ js.configs.recommended,
         },
         rules: {
         ...tsPlugin.configs.recommended.rules,
-        'no-console': 'warn',
+        'no-console': 'off',
         'no-unused-vars': 'off',
         '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+        },
+    },
+    {
+        files: ['**/*.test.ts', '**/*.test.js', '**/*.spec.ts', '**/*.spec.js'],
+        languageOptions: {
+        globals: {
+            ...globals.jest,
+        },
+        },
+        rules: {
+        '@typescript-eslint/no-explicit-any': 'off',
+        '@typescript-eslint/ban-ts-comment': 'off',
         },
     },
     {
