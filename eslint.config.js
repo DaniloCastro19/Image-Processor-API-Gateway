@@ -35,9 +35,13 @@ export default [
     {
         files: ['**/*.test.ts', '**/*.test.js', '**/*.spec.ts', '**/*.spec.js'],
         languageOptions: {
+            parser: tsParser,
             globals: {
                 ...globals.jest,
             },
+        },
+        plugins: {
+            '@typescript-eslint': tsPlugin,
         },
         rules: {
             '@typescript-eslint/no-explicit-any': 'error',
