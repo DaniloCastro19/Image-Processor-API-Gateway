@@ -1,8 +1,22 @@
 stages:
   - lint
-  - prepare
+  - transpile
   - test
 
+image: docker:24.0
+
+services:
+  - name: docker:24.0-dind
+    alias: docker
+
+cache:
+  paths:
+    - node_modules/
+
+
+variables:
+  DOCKER_HOST: $DOCKER_HOST_TCP
+  DOCKER_TLS_CERTDIR: ""
 
 lint:
   stage: lint
@@ -13,3 +27,34 @@ lint:
     - echo "Running Eslint for code quality..."
     - npm run lint
   allow_failure: false
+
+prepare-transpile:
+  stage: transpile
+  image: node:22
+  before_script:
+    - npm ci
+  script:
+    - echo "Running TypeScript compiler..."
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+test-app:
+  stage: test
+  image: docker:24.0
+  services:
+    - name: docker:24.0-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: $DOCKER_HOST_TCP
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker build --target builder -t local-builder .
+    - docker create --name temp-container local-builder
+    - docker cp temp-container:/app/coverage ./coverage
+    - docker rm temp-container
+  artifacts:
+    paths:
+      - coverage/
