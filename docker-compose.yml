@@ -1,0 +1,43 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:v25.2.9
+    container_name: redpanda_broker
+    command:
+      - redpanda start
+      # Protocol configs
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092 
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092 
+    ports:
+      - 29092:29092 # Kafka Broker
+      - 9644:9644 # Admin Api
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    networks:
+      - redpanda_network
+
+  redpanda_console:
+    image: redpandadata/console:v3.2.2
+    container_name: redpanda_console
+    ports:
+      - 8080:8080
+    environment:
+      CONSOLE_CONFIG_FILE: |
+        kafka:
+          brokers: ["redpanda:29092"]
+          schemaRegistry:
+            enabled: true
+            urls: ["http://redpanda:8081"]
+        redpanda:
+          adminApi:
+            enabled: true
+            urls: ["http://redpanda:9644"]
+    networks: 
+      - redpanda_network
+    depends_on:
+      - redpanda
+
+volumes:
+  redpanda-data:
+
+networks:
+  redpanda_network:
