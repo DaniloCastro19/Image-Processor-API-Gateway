@@ -29,7 +29,7 @@ services:
     ports:
       - 18081:18081
       - 18082:18082
-      - 19092:19092
+      - 19092:19092 # Kafka Broker Mapping
       - 19644:9644
     volumes:
       - redpanda-data:/var/lib/redpanda/data
