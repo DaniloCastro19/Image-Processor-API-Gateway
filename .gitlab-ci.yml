@@ -3,6 +3,11 @@ stages:
   - transpile
   - test
 
+workflow:
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+    - when: never
+
 image: docker:24.0
 
 services:
@@ -28,6 +33,7 @@ lint:
     - npm run lint
   allow_failure: false
 
+
 prepare-transpile:
   stage: transpile
   image: node:22
@@ -41,6 +47,7 @@ prepare-transpile:
       - dist/
     expire_in: 1 hour
 
+
 test-app:
   stage: test
   image: docker:24.0
@@ -50,6 +57,8 @@ test-app:
   variables:
     DOCKER_HOST: $DOCKER_HOST_TCP
     DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - prepare-transpile
   script:
     - docker build --target builder -t local-builder .
     - docker create --name temp-container local-builder
