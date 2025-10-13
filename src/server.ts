@@ -3,7 +3,7 @@ import express from "express";
 const app = express();
 
 
-app.use("/", (req: any, res: any) => {
+app.use("/", (req: express.Request, res: express.Response) => {
     res.send("Hello World!");
 });
 
