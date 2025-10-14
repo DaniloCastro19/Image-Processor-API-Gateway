@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import app from "./app";
-import KafkaAdapter from "./InfrastructureLayer/adapters/kafka.adapter";
+import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 
 const kafkaAdapter = KafkaAdapter.getInstance();
 

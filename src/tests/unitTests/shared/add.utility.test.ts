@@ -1,4 +1,4 @@
-import { add } from "../../../ApplicationLayer/shared/add.utility";
+import { add } from "../../../ApplicationLayer/shared/AddExample";
 
 
 // Happy path tests suite
