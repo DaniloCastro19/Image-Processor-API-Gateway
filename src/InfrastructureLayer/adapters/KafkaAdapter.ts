@@ -1,7 +1,6 @@
 import { Kafka, Producer } from "kafkajs";
 import { envs } from "src/ApplicationLayer/config/environments";
 
-
 export default class KafkaAdapter {
     private static instance: KafkaAdapter;
     private clientId = "PixProBroker";
