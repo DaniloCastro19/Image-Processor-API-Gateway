@@ -1,12 +1,14 @@
 import { Router } from "express";
 import { ImageController } from "../controllers/ImageController";
-import { IImageController } from "src/DomainLayer/entities/interfaces/IImageController";
 import { IImageService } from "src/DomainLayer/entities/interfaces/IImageService";
-
 // TODO
-export function ImageRouter(): Router {
+export function createImageRouter(imageService: IImageService): Router {
+
     const router = Router();
 
-    const controller = new IImageController();
+    const controller = new ImageController(imageService);
 
+    router.post('/', controller.sendImage);
+
+    return router;
 }

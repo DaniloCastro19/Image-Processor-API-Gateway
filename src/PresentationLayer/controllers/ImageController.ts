@@ -9,6 +9,7 @@ export class ImageController implements IImageController{
     }
 
     sendImage = asyncHandler(async (req: Request, res: Response) => {
+        
         const body = req.body as unknown as Image; 
         const result = await this.imageService.sendImage(body);
         return res.status(200).json({

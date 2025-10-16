@@ -1,12 +1,8 @@
-import { Request, Response } from "express";
-import app from "./app";
+import app from "./App";
 import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 
 const kafkaAdapter = KafkaAdapter.getInstance();
 
-app.use("/", (req: Request, res: Response) => {
-    res.send("API Healthy");
-});
 
 app.listen(3000, () => {
     console.log("App running on port 3000");

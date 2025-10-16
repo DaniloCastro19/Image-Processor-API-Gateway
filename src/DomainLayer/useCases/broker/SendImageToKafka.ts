@@ -1,7 +1,7 @@
 
 import { Producer, RecordMetadata } from "kafkajs";
 import { Image } from "../../entities/models/ImageEntity";
-import { envs } from "src/ApplicationLayer/config/environments";
+import { envs } from "../../../ApplicationLayer/config/Environments";
 
 export class SendImageToKafka {
     constructor(private readonly producer: Producer){
