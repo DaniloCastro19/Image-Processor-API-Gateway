@@ -4,8 +4,10 @@ import { createImageRouter } from './PresentationLayer/routes/ImageRouter';
 import { Request, Response } from "express";
 
 export async function bootstrap() {
-    await ServiceContainer.inittialize();
+    await ServiceContainer.inittialize(); //fix misspelling
+    
     const app = express();
+
     // Middlewares
     app.use(express.json())
 

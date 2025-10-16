@@ -1,7 +1,6 @@
 import { RecordMetadata } from "kafkajs";
-import { CreateImageDto } from "../dtos/ImageDTOs";
+import { DetectObjectsRequest } from "../dtos/ImageDTOs";
 
 export interface IImageService {
-    sendImage(image: CreateImageDto): Promise<RecordMetadata[]>;
-    sendImageBatch(imageBatch: CreateImageDto[]):Promise<void>;
+    detectObjects(image: DetectObjectsRequest[]): Promise<RecordMetadata[]>;
 }

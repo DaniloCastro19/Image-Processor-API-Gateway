@@ -1,42 +1,17 @@
 
-export class Image {
-    private owner: string;
-    private src: string;
-    private timestamp: Date;
-    private width?: number;
-    private height?: number;
+export interface Image {
+    imageData: string; // Base64 img
+}
 
-    constructor(
-        owner: string, 
-        src: string, 
-        timestamp: Date, 
-        width: number = 500, 
-        height: number = 500)
-        {
-        this.owner = owner;
-        this.src = src;
-        this.timestamp = timestamp;
-        this.width = width;
-        this.height = height;
-    }
-
-    // Getters
-    getOwner(): string {
-        return this.owner;
-    }
-    getSrc(): string {
-        return this.src;
-    }
-    getTimestamp(): Date {
-        return this.timestamp;
-    }
-
-    getWidth(): number | undefined {
-        return this.width;
-    }
-
-    getHeight(): number | undefined {
-        return this.height;
-    }
-
+export interface ImageRequest extends Image{
+    /*
+        Considerations for the modeling (DER)
+        requestId: string; UUID per request
+        userId: string; 
+        imageId: string; 
+        batchId?: string
+        timestamp: string;
+    */
+    images: Image;
+    operation: 'detect' | 'enhace' | 'effect'; // Just for now. Could be extended.
 }

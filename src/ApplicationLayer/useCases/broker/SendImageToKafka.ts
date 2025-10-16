@@ -1,18 +1,17 @@
 
 import { Producer, RecordMetadata } from "kafkajs";
-import { envs } from "../../config/Environments";
-import { CreateImageDto } from "src/DomainLayer/dtos/ImageDTOs";
+import { IMAGE_PROCESSING_TOPICS } from "../../config/Environments";
+import { DetectObjectsRequest } from "src/DomainLayer/dtos/ImageDTOs";
 
-export class SendImageToKafka {
+export class DetectObjects {
     constructor(private readonly producer: Producer){
     }
 
-    async execute(image: CreateImageDto): Promise<RecordMetadata[]> {
+    async execute(images: DetectObjectsRequest[]): Promise<RecordMetadata[]> {
         return await this.producer.send({
-                topic: envs.INDIVIDUAL_IMAGE_TOPIC,
-                messages: [{key: image.owner, value: image.src}]
-            });;
+                topic: IMAGE_PROCESSING_TOPICS.DETECT_OBJECTS,
+                messages: [{key: "requestId", value: JSON.stringify(images)}]
+            }
+        );
     }
-
-
 }

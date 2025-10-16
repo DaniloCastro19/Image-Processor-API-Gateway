@@ -8,7 +8,7 @@ export function createImageRouter(imageService: IImageService): Router {
 
     const controller = new ImageController(imageService);
 
-    router.post('/', controller.sendImage);
+    router.post('/detect', controller.detectObjects);
 
     return router;
 }
