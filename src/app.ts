@@ -1,17 +1,19 @@
 import express from 'express';
-import { DependenciesContainer } from './ApplicationLayer/shared/DependencyInjection';
+import { ServiceContainer } from './ApplicationLayer/shared/ServiceContainer';
 import { createImageRouter } from './PresentationLayer/routes/ImageRouter';
 import { Request, Response } from "express";
-const app = express();
-const dependenciesContainer = new DependenciesContainer();
 
-// Middlewares
-app.use(express.json())
+export async function bootstrap() {
+    await ServiceContainer.inittialize();
+    const app = express();
+    // Middlewares
+    app.use(express.json())
 
-// Routes
-app.get("/", (req: Request, res: Response) => {
-    res.send("API Healthy");
-});
-app.use('/images', createImageRouter(dependenciesContainer.getImageService()));
+    // Routes
+    app.get("/", (req: Request, res: Response) => {
+        res.send("API Healthy");
+    });
+    app.use('/images', createImageRouter(ServiceContainer.getImageService()));
 
-export default app;
+    return app;
+}

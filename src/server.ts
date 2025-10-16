@@ -1,14 +1,18 @@
-import app from "./App";
+import { bootstrap } from "./App";
 import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 
-const kafkaAdapter = KafkaAdapter.getInstance();
+bootstrap().then(app => {
+        
+    const kafkaAdapter = KafkaAdapter.getInstance();
 
+    app.listen(3000, () => {
+        console.log("App running on port 3000");
+    });
 
-app.listen(3000, () => {
-    console.log("App running on port 3000");
+    process.on('SIGINT', async () => {
+        await kafkaAdapter.disconnect();
+        process.exit(0);
+    }); 
+
 });
 
-process.on('SIGINT', async () => {
-    await kafkaAdapter.disconnect();
-    process.exit(0);
-}); 

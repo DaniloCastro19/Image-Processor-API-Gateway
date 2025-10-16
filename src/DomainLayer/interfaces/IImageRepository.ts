@@ -1,4 +1,4 @@
-import { Image } from "src/DomainLayer/entities/models/ImageEntity";
+import { Image } from "src/DomainLayer/models/ImageEntity";
 
 export interface IImageRepository {
     send(image: Image):void;

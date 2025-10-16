@@ -1,13 +1,13 @@
 
 import { Producer, RecordMetadata } from "kafkajs";
-import { Image } from "../../entities/models/ImageEntity";
-import { envs } from "../../../ApplicationLayer/config/Environments";
+import { envs } from "../../config/Environments";
+import { CreateImageDto } from "src/DomainLayer/dtos/ImageDTOs";
 
 export class SendImageToKafka {
     constructor(private readonly producer: Producer){
     }
 
-    async execute(image: Image): Promise<RecordMetadata[]> {
+    async execute(image: CreateImageDto): Promise<RecordMetadata[]> {
         return await this.producer.send({
                 topic: envs.INDIVIDUAL_IMAGE_TOPIC,
                 messages: [{key: image.owner, value: image.src}]
