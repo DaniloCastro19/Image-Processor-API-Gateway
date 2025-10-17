@@ -1,18 +1,15 @@
-import { Admin, ITopicConfig, Producer, RecordMetadata } from "kafkajs";
+import { Consumer, Producer, RecordMetadata } from "kafkajs";
 import { IImageService } from "src/DomainLayer/interfaces/IImageService";
-import { GetKafkaProducer } from "src/ApplicationLayer/useCases/broker/GetKafkaProducer";
-import { DetectObjects } from "src/ApplicationLayer/useCases/broker/SendImageToKafka";
+import { DetectObjects } from "src/ApplicationLayer/useCases/broker/SendImageForDetection";
 import KafkaAdapter from "src/InfrastructureLayer/adapters/KafkaAdapter";
 import { DetectObjectsRequest } from "src/DomainLayer/dtos/ImageDTOs";
-import { IMAGE_PROCESSING_TOPICS } from "../config/Environments";
 
 export class ImageService implements IImageService{
     
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();
     private producer!:Producer;
-    private admin!:Admin;
+    private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
-    private getProducerUseCase!: GetKafkaProducer;
     
     constructor() {}
     
@@ -22,21 +19,10 @@ export class ImageService implements IImageService{
             this.producer = await this.kafkaAdapter.getProducer();
 
             // Initialize Admin functions
-            this.admin = await this.kafkaAdapter.getAdmin();
+            this.kafkaAdapter.executeAdminInitFunctions();
 
-            // Topics creation 
-            const initTopics: ITopicConfig [] =
-            [{
-                topic: IMAGE_PROCESSING_TOPICS.DETECT_OBJECTS,
-            },{
-                topic: IMAGE_PROCESSING_TOPICS.APPLY_EFFECTS,
-            },{
-                topic: IMAGE_PROCESSING_TOPICS.ENHACE_IMAGE,
-            }];
-
-            const topicsCreated = await this.admin.createTopics({topics: initTopics});
-
-            console.log(`Topics Created: ${topicsCreated}`);
+            // Initialize Consumer
+            this.consumer = await this.kafkaAdapter.getConsumer()
             
         } catch (error) {
             console.error(`Error initializing Service: ${error}`);
@@ -44,7 +30,7 @@ export class ImageService implements IImageService{
     }
 
     async detectObjects(image: DetectObjectsRequest[]): Promise<RecordMetadata[]>{
-        this.detectObjectsUseCase = new DetectObjects(this.producer);
+        this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
         return await this.detectObjectsUseCase.execute(image);
     }
 }
