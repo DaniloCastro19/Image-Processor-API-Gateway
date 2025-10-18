@@ -7,6 +7,6 @@ export interface Image {
 
 interface ImageMetadata {
     filename: string;
-    size: string;
+    size: number;
     format: string;
 }

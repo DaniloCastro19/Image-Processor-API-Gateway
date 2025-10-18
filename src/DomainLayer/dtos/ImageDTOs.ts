@@ -28,7 +28,7 @@ export interface DetectObjectResponse {
    
     requestId: string;
     success: boolean;
-    processingTime: string;
+    processingTime: number; // Seconds
     detectedObjects: Array<{
         label: string;
         confidence: number;
