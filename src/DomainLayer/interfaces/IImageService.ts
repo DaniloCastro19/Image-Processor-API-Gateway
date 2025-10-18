@@ -1,6 +1,5 @@
-import { RecordMetadata } from "kafkajs";
-import { DetectObjectsRequest } from "../dtos/ImageDTOs";
-
+import { DetectObjectResponse } from "../dtos/ImageDTOs";
+import { Image } from "../models/ImageEntity";
 export interface IImageService {
-    detectObjects(image: DetectObjectsRequest[]): Promise<RecordMetadata[]>;
+    detectObjects(images: Image | Image []): Promise<DetectObjectResponse>;
 }

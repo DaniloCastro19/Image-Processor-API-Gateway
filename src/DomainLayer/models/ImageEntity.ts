@@ -1,17 +1,12 @@
 
 export interface Image {
+    // imageId: string -> Must have
     imageData: string; // Base64 img
+    metadata?: ImageMetadata
 }
 
-export interface ImageRequest extends Image{
-    /*
-        Considerations for the modeling (DER)
-        requestId: string; UUID per request
-        userId: string; 
-        imageId: string; 
-        batchId?: string
-        timestamp: string;
-    */
-    images: Image;
-    operation: 'detect' | 'enhace' | 'effect'; // Just for now. Could be extended.
+interface ImageMetadata {
+    filename: string;
+    size: string;
+    format: string;
 }

@@ -1,24 +1,32 @@
-import { ImageRequest } from "../models/ImageEntity"
+import { Image } from "../models/ImageEntity";
 
 // Object Detection
-export interface DetectObjectsRequest extends ImageRequest {
+export interface DetectObjectsRequest {
+    requestId: string;
+    images: Array<Image>
     /*
         Considerations for the modeling (DER):
 
+        userId: string;
+        batchId: string; -> Optional to group related images
+        timestamp: string;
         config: {
             confidenceThreshold: number;
             targetObjects?: string []
             maxResults: number;
         };
     */
-    operation: 'detect',
 }
 
+// Could be modified
 export interface DetectObjectResponse {
-        // Considerations for the modeling (DER):
-    // requestId: string;
-    // userId: string;
-    // imageId: string;
+    /*
+        Considerations for the modeling (DER):
+        userId: string;
+        imageId: string;
+    */
+   
+    requestId: string;
     success: boolean;
     processingTime: string;
     detectedObjects: Array<{
@@ -29,3 +37,9 @@ export interface DetectObjectResponse {
     error?: string;
 }
 
+export interface BrokerPendingRequest {
+    resolve: (response: DetectObjectResponse) => void,
+    reject: (response: DetectObjectResponse) => void,
+    // eslint-disable-next-line no-undef
+    timeout: NodeJS.Timeout
+}
