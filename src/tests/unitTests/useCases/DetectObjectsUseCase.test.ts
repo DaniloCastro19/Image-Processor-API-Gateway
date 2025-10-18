@@ -1,7 +1,7 @@
-import { DetectObjects } from "../../../../ApplicationLayer/useCases/broker/SendImageForDetection";
+import { DetectObjects } from "../../../ApplicationLayer/useCases/broker/SendImageForDetection";
 import {Consumer, Producer } from 'kafkajs';
-import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../../ApplicationLayer/config/Environments";
-import { DetectObjectResponse, DetectObjectsRequest } from "../../../../DomainLayer/dtos/ImageDTOs";
+import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../ApplicationLayer/config/Environments";
+import { DetectObjectResponse, DetectObjectsRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 
 jest.mock('kafkajs');
 
@@ -49,8 +49,8 @@ describe("DetectObjects Use Case", () => {
                     partition: 0,
                     offset: "1"
                 }]),
-                connect: jest.fn(),
-                disconnect: jest.fn()
+            connect: jest.fn(),
+            disconnect: jest.fn()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } as any;
 
