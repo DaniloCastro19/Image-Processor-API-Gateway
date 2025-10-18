@@ -1,6 +1,5 @@
 import {Consumer, Producer } from 'kafkajs';
 import { ImageService } from '../../../ApplicationLayer/services/ImageService';
-import { IImageService } from '../../../DomainLayer/interfaces/IImageService';
 import * as SendImageForDetection from "../../../ApplicationLayer/useCases/broker/SendImageForDetection";
 import KafkaAdapter from '../../../InfrastructureLayer/adapters/KafkaAdapter';
 import { Image } from '../../../DomainLayer/models/ImageEntity';
@@ -111,4 +110,47 @@ describe("ImageService", () => {
 
         expect(result).toEqual(mockResponse);
     });
+    
+    // Edge case
+    it("should handle empy image array by converting to single element array", async () => {
+        
+        await imageService.init();
+        mockDetectObjectsUseCase.execute.mockResolvedValue(mockResponse);
+
+        // Pass single image (not array), service should convert to array
+        const result = await imageService.detectObjects(mockImage);
+
+        // !: Carefull her, if entity change or is extended, you must apply those changes here
+        expect(mockDetectObjectsUseCase.execute).toHaveBeenCalledWith({
+            requestId: expect.any(String), // UUID
+            images: [
+                {
+                    imageData: mockImage.imageData
+                }
+            ] 
+        });
+
+        expect(result).toEqual(mockResponse);
+    });
+
+    // Error case
+    it("should handle initialization errors", async () => {
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const initError = new Error("Kafka connection failed");
+        mockKafkaAdapter.getProducer.mockRejectedValueOnce(initError);
+        
+        // should not throw due to try/catch statement
+        await expect(imageService.init()).resolves.not.toThrow();
+
+        // Verify error was logged
+        expect(mockKafkaAdapter.getProducer).toHaveBeenCalled();
+        
+        consoleErrorSpy.mockRestore();
+
+        mockDetectObjectsUseCase.execute.mockRejectedValue(new Error("Error: Kafka connection failed"))
+
+        await expect(imageService.detectObjects(mockImage)).rejects.toThrow();
+    });
+
 });

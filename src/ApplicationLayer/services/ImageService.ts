@@ -7,12 +7,11 @@ import { randomUUID } from "crypto";
 import { Image } from "src/DomainLayer/models/ImageEntity";
 
 export class ImageService implements IImageService{
-    
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();
     private producer!:Producer;
     private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
-    
+
     constructor() {}
     
     async init() {
@@ -30,7 +29,7 @@ export class ImageService implements IImageService{
             this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
             
         } catch (error) {
-            console.error(`Error initializing Service: ${error}`);
+            console.error(`Error initializing service ${error}`);
         }
     }
 
