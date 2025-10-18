@@ -3,10 +3,6 @@ import { ImageController } from "src/PresentationLayer/controllers/ImageControll
 import { IImageService } from "src/DomainLayer/interfaces/IImageService";
 import { Image } from "src/DomainLayer/models/ImageEntity";
 import { DetectObjectResponse } from "src/DomainLayer/dtos/ImageDTOs";
-import { asyncHandler } from "../../../ApplicationLayer/shared/AsyncHandler";
-import { DetectObjects } from "src/ApplicationLayer/useCases/broker/SendImageForDetection";
-
-
 
 jest.mock('../../../ApplicationLayer/shared/AsyncHandler', () => ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -124,7 +120,6 @@ describe("ImageService", () => {
         const serviceError = new Error('Service unavailable');
         mockImageService.detectObjects.mockRejectedValue(serviceError);
 
-        // While errorHandler is implemented 
         await imageController.detectObjects(
             mockRequest as Request,
             mockResponse as Response,

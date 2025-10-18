@@ -27,7 +27,8 @@
     "@eslint/js": "^9.37.0",
     "@types/express": "^5.0.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.6.2",
+    "@types/node": "^24.8.1",
+    "@types/swagger-ui-express": "^4.1.8",
     "@typescript-eslint/eslint-plugin": "^8.46.0",
     "@typescript-eslint/parser": "^8.46.0",
     "eslint": "^9.37.0",
@@ -43,6 +44,8 @@
     "dotenv": "^17.2.3",
     "env-var": "^7.5.0",
     "express": "^5.1.0",
-    "kafkajs": "^2.2.4"
+    "express-jsdoc-swagger": "^1.8.0",
+    "kafkajs": "^2.2.4",
+    "swagger-ui-express": "^5.0.1"
   }
 }
