@@ -1,4 +1,4 @@
-import { bootstrap } from "./App";
+import { bootstrap } from "./app";
 import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 import { Express } from "express";
 

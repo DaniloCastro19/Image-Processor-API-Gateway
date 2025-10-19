@@ -1,6 +1,6 @@
 import { DetectObjects } from "../../../ApplicationLayer/useCases/broker/SendImageForDetection";
 import {Consumer, Producer } from 'kafkajs';
-import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../ApplicationLayer/config/Environments";
+import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../ApplicationLayer/config/environments";
 import { DetectObjectResponse, DetectObjectsRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 
 jest.mock('kafkajs');

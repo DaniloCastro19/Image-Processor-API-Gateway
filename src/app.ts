@@ -5,7 +5,7 @@ import { Request, Response } from "express";
 import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-import { envs } from './ApplicationLayer/config/Environments';
+import { envs } from './ApplicationLayer/config/environments';
 
 export async function bootstrap() {
     await ServiceContainer.inittialize();

@@ -1,6 +1,6 @@
 
 import { Consumer, Producer } from "kafkajs";
-import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../ApplicationLayer/config/Environments";
+import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../config/environments";
 import { DetectObjectResponse, DetectObjectsRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 import { BrokerPendingRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 export class DetectObjects {

@@ -34,10 +34,6 @@ lint:
   before_script:
     - npm ci
   script:
-    - echo "=== Verify source files==="
-    - find . -name "*.ts" -not -path "./node_modules/*" | head -20
-    - ls -la src/ || echo "src/ no encontrado"
-    - echo "Running Eslint for code quality..."
     - npm run lint
   artifacts:
     paths:
