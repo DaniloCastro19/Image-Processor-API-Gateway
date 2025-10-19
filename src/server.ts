@@ -1,7 +1,8 @@
 import { bootstrap } from "./App";
 import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
+import { Express } from "express";
 
-bootstrap().then(app => {
+bootstrap().then((app: Express) => {
         
     const kafkaAdapter = KafkaAdapter.getInstance();
 

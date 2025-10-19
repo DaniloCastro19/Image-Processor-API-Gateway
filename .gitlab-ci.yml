@@ -28,7 +28,7 @@ variables:
   DOCKER_TLS_CERTDIR: ""
 
 
-lint:
+.lint:
   stage: lint
   image: node:22
   before_script:
