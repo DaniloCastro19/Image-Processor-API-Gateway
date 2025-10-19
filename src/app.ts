@@ -8,7 +8,7 @@ import { dirname } from 'path';
 import { envs } from './ApplicationLayer/config/Environments';
 
 export async function bootstrap() {
-    await ServiceContainer.inittialize(); //fix misspelling
+    await ServiceContainer.inittialize();
     
     const app = express();
     const __filename = fileURLToPath(import.meta.url);
