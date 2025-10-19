@@ -44,6 +44,14 @@ prepare-transpile:
   image: node:22
   before_script:
     - npm ci
+      - echo "=== Estructura del proyecto ==="
+    - find . -name "*.ts" -type f | head -20
+    - echo "=== Archivos en src/ ==="
+    - find src -name "*.ts" | head -20
+    - echo "=== Verificando archivos específicos ==="
+    - ls -la src/ApplicationLayer/config/ || echo "No existe ApplicationLayer/config"
+    - ls -la src/InfrastructureLayer/adapters/ || echo "No existe InfrastructureLayer/adapters"
+    - ls -la src/ || echo "No existe src"
   script:
     - echo "Running TypeScript compiler..."
     - npm run build
