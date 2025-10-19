@@ -14,7 +14,7 @@ export function createImageRouter(imageService: IImageService): Router {
      * POST /images/detect
      * @summary Send a request to detect objects in image(s) with AI processor.
      * @tags Image
-     * @param {Image | Image[]} request.body.required - Image(s) to send
+     * @param {Image[]} request.body.required - Image(s) to send
      * @return {DetectObjectResponse} 200 - List of objects detected
      * @return {object} 500 - Error del servidor
     */
