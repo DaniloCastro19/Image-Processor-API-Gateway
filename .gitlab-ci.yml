@@ -28,15 +28,21 @@ variables:
   DOCKER_TLS_CERTDIR: ""
 
 
-.lint:
+lint:
   stage: lint
   image: node:22
   before_script:
     - npm ci
   script:
+    - echo "=== Verify source files==="
+    - find . -name "*.ts" -not -path "./node_modules/*" | head -20
+    - ls -la src/ || echo "src/ no encontrado"
     - echo "Running Eslint for code quality..."
     - npm run lint
-  allow_failure: false
+  artifacts:
+    paths:
+      - src/
+    expire_in: 1 hour
 
 
 prepare-transpile:
@@ -44,14 +50,6 @@ prepare-transpile:
   image: node:22
   before_script:
     - npm ci
-      - echo "=== Estructura del proyecto ==="
-    - find . -name "*.ts" -type f | head -20
-    - echo "=== Archivos en src/ ==="
-    - find src -name "*.ts" | head -20
-    - echo "=== Verificando archivos específicos ==="
-    - ls -la src/ApplicationLayer/config/ || echo "No existe ApplicationLayer/config"
-    - ls -la src/InfrastructureLayer/adapters/ || echo "No existe InfrastructureLayer/adapters"
-    - ls -la src/ || echo "No existe src"
   script:
     - echo "Running TypeScript compiler..."
     - npm run build
