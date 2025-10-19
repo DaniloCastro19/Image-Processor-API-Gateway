@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response} from "express";
-import { ImageController } from "src/PresentationLayer/controllers/ImageController";
-import { IImageService } from "src/DomainLayer/interfaces/IImageService";
-import { Image } from "src/DomainLayer/models/ImageEntity";
-import { DetectObjectResponse } from "src/DomainLayer/dtos/ImageDTOs";
+import { ImageController } from "../../../PresentationLayer/controllers/ImageController";
+import { IImageService } from "../../../DomainLayer/interfaces/IImageService";
+import { Image } from "../../../DomainLayer/models/ImageEntity";
+import { DetectObjectResponse } from "../../../DomainLayer/dtos/ImageDTOs";
 
 jest.mock('../../../ApplicationLayer/shared/AsyncHandler', () => ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

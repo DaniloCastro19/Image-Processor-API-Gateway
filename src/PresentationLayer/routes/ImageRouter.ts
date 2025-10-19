@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Router } from "express";
 import { ImageController } from "../controllers/ImageController";
-import { IImageService } from "src/DomainLayer/interfaces/IImageService";
-import { Image } from "src/DomainLayer/models/ImageEntity";
-import { DetectObjectResponse } from "src/DomainLayer/dtos/ImageDTOs";
+import { IImageService } from "../../DomainLayer/interfaces/IImageService";
+import { Image } from "../../DomainLayer/models/ImageEntity";
+import { DetectObjectResponse } from "../../DomainLayer/dtos/ImageDTOs";
 
 export function createImageRouter(imageService: IImageService): Router {
 

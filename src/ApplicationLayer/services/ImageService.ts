@@ -1,10 +1,10 @@
 import { Consumer, Producer } from "kafkajs";
-import { IImageService } from "src/DomainLayer/interfaces/IImageService";
-import { DetectObjects } from "src/ApplicationLayer/useCases/broker/SendImageForDetection";
-import KafkaAdapter from "src/InfrastructureLayer/adapters/KafkaAdapter";
-import { DetectObjectResponse, DetectObjectsRequest } from "src/DomainLayer/dtos/ImageDTOs";
+import { IImageService } from "../../DomainLayer/interfaces/IImageService";
+import { DetectObjects } from "../../ApplicationLayer/useCases/broker/SendImageForDetection";
+import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter";
+import { DetectObjectResponse, DetectObjectsRequest } from "../../DomainLayer/dtos/ImageDTOs";
 import { randomUUID } from "crypto";
-import { Image } from "src/DomainLayer/models/ImageEntity";
+import { Image } from "../../DomainLayer/models/ImageEntity";
 
 export class ImageService implements IImageService{
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();

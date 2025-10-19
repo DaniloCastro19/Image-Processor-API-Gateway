@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { Admin, Consumer, ConsumerConfig, ITopicConfig, Kafka, Producer } from "kafkajs";
-import { envs, IMAGE_PROCESSING_TOPICS} from "src/ApplicationLayer/config/Environments";
+import { envs, IMAGE_PROCESSING_TOPICS} from "../../ApplicationLayer/config/Environments";
 export default class KafkaAdapter {
 
     private static instance: KafkaAdapter;
