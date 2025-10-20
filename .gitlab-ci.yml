@@ -34,9 +34,11 @@ lint:
   before_script:
     - npm ci
   script:
-    - echo "Running Eslint for code quality..."
     - npm run lint
-  allow_failure: false
+  artifacts:
+    paths:
+      - src/
+    expire_in: 1 hour
 
 
 prepare-transpile:

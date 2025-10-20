@@ -1,14 +1,19 @@
-import express from "express";
+import { bootstrap } from "./app";
+import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
+import { Express } from "express";
 
-const app = express();
+bootstrap().then((app: Express) => {
+        
+    const kafkaAdapter = KafkaAdapter.getInstance();
 
+    app.listen(3000, () => {
+        console.log("App running on port 3000");
+    });
 
-app.use("/", (req: express.Request, res: express.Response) => {
-    res.send("Hello World!");
+    process.on('SIGINT', async () => {
+        await kafkaAdapter.disconnect();
+        process.exit(0);
+    }); 
+
 });
-
-app.listen(3000, () => {
-    console.log("App running on port 3000");
-});
-
 
