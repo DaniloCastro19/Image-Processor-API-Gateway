@@ -4,7 +4,11 @@ set -e
 # Variables
 VERSION="$NEW_VERSION"
 BRANCH="$CI_COMMIT_BRANCH"
-IMABE="$CI_REGISTRY_IMAGE"
+IMAGE="$CI_REGISTRY_IMAGE"
+
+echo "Detected version: $VERSION"
+echo "Detected branch: $BRANCH"
+echo "Detected repository: $IMAGE"
 
 # Determine tags based on branch
 case "$BRANCH" in
