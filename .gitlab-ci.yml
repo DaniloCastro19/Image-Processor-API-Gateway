@@ -100,6 +100,11 @@ app-versioning:
 
   script:
     - |
+
+      git branch -a
+      git checkout -B "$CI_COMMIT_BRANCH""
+      git branch --set-upstream-to="origin/$CI_COMMIT_BRANCH" " $CI_COMMIT_BRANCH"
+
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
         echo "Updating patch version for hotfix"
         npm version patch -m "CI: Increment patch version to %s [skip ci]"
@@ -114,7 +119,10 @@ app-versioning:
         exit 0        
       fi
 
+    # Pull before push to ensure we have last changes
+    - git pull origin "$CI_COMMIT_BRANCH" --rebase
     - git push origin "$CI_COMMIT_BRANCH" --follow-tags
+
     - NEW_VERSION=$(node -p "require('./package.json').version")
     - echo "New version is $NEW_VERSION"
     - echo "NEW_VERSION=$NEW_VERSION" > version.env
