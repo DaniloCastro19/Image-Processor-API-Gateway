@@ -100,8 +100,8 @@ app-versioning:
 
   script:
     - |
-      git checkout -B "$CI_COMMIT_BRANCH""
-      git branch --set-upstream-to="origin/$CI_COMMIT_BRANCH" " $CI_COMMIT_BRANCH"
+      git checkout -B "$CI_COMMIT_BRANCH"
+      git branch --set-upstream-to="origin/$CI_COMMIT_BRANCH" "$CI_COMMIT_BRANCH"
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
         echo "Updating patch version for hotfix"
         npm version patch -m "CI: Increment patch version to %s [skip ci]"
