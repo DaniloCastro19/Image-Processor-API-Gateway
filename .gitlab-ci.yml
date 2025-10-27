@@ -100,7 +100,6 @@ app-versioning:
 
   script:
     - |
-      git branch -a
       git checkout -B "$CI_COMMIT_BRANCH""
       git branch --set-upstream-to="origin/$CI_COMMIT_BRANCH" " $CI_COMMIT_BRANCH"
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
