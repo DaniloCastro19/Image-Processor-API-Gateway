@@ -53,3 +53,13 @@ npm run coverage
 ```
 npm run build
 ```
+
+---
+
+### Prisma initialization
+
+```
+npm run db:up
+npm run prisma:gen
+npm run prisma:migrate
+```
