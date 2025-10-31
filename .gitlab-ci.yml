@@ -96,6 +96,7 @@ app-versioning:
     - git config --global user.email "$GIT_EMAIL"
     - git config --global user.name "$LOGIN_USER"
     - npm ci
+    - git remote set-url origin "https://${LOGIN_USER}:${GITLAB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git"
     - echo "$REGISTRY_TOKEN" | docker login registry.gitlab.com -u $LOGIN_USER --password-stdin
 
   script:
@@ -184,3 +185,5 @@ push-image:
     - if: $CI_COMMIT_BRANCH =~ /^hotfix\//
   dependencies:
     - build-image
+
+
