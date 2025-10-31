@@ -26,7 +26,7 @@ case "$BRANCH" in
         ENV_TAG="HOTFIX"
         ADDITIONAL_TAG="hotfix-latest"
         ;;
-    )*
+    *)
         echo "Branch no supported: $BRANCH"
         exit 1
         ;;
@@ -35,10 +35,6 @@ esac
 echo "Applying tags for version $VERSION"
 echo "Environment tag $ENV_TAG"
 echo "Additional tag $ADDITIONAL_TAG"
-
-# Apply tags
-docker tag $IMAGE:$VERSION $IMAGE:$ENV_TAG-$VERSION 
-docker tag $IMAGE:$VERSION $IMAGE:$ADDITIONAL_TAG 
 
 # Apply tags
 docker tag $IMAGE:$VERSION $IMAGE:$ENV_TAG-$VERSION 
