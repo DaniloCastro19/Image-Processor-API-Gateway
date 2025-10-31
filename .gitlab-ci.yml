@@ -100,30 +100,25 @@ app-versioning:
     - echo "$REGISTRY_TOKEN" | docker login registry.gitlab.com -u $LOGIN_USER --password-stdin
 
   script:
+    - git fetch --all
+    - git checkout -B "$CI_COMMIT_BRANCH"
+    - git reset --hard "origin/$CI_COMMIT_BRANCH"
+
+
     - |
-      git checkout -B "$CI_COMMIT_BRANCH"
-      git branch --set-upstream-to="origin/$CI_COMMIT_BRANCH" "$CI_COMMIT_BRANCH"
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
-        echo "Updating patch version for hotfix"
         npm version patch -m "CI: Increment patch version to %s [skip ci]"
       elif [ "$CI_COMMIT_BRANCH" == "develop" ]; then
-        echo "Updating patch version for develop"
-        npm version minor -m "CI: Increment patch version to %s [skip ci]"
+        npm version minor -m "CI: Increment minor version to %s [skip ci]"
       elif [ "$CI_COMMIT_BRANCH" == "main" ]; then
-        echo "Updating patch version for main"
-        npm version major -m "CI: Increment patch version to %s [skip ci]"
-      else
-        echo "No version updates for branch $CI_COMMIT_BRANCH"
-        exit 0        
+        npm version major -m "CI: Increment major version to %s [skip ci]"
       fi
 
-    # Pull before push to ensure we have last changes
-    - git pull origin "$CI_COMMIT_BRANCH" --rebase
     - git push origin "$CI_COMMIT_BRANCH" --follow-tags
 
     - NEW_VERSION=$(node -p "require('./package.json').version")
-    - echo "New version is $NEW_VERSION"
     - echo "NEW_VERSION=$NEW_VERSION" > version.env
+
   artifacts:
     reports:
       dotenv: version.env
