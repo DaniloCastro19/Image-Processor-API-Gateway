@@ -151,7 +151,7 @@ build-image:
       echo "Image build: $CI_REGISTRY_IMAGE:$NEW_VERSION"
   artifacts:
     paths:
-      - ./
+      - docker-image.tar
     expire_in: 1 hour
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
