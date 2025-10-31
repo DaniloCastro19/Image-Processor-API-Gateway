@@ -25,6 +25,7 @@
   "homepage": "https://gitlab.com/jala-university1/cohort-2/ES.CSSD-352.GA.T2.25.M2/SA/subgrupod/pixpro-backend/pixpro-back-end#readme",
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.8.1",
@@ -43,6 +44,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "env-var": "^7.5.0",
     "express": "^5.1.0",
