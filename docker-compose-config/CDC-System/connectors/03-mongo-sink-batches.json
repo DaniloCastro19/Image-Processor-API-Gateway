@@ -1,0 +1,26 @@
+{
+  "name": "pixpro-mongo-sink-batches",
+  "config": {
+    "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
+    "topics": "pixpro.pixpro_db.batches",
+    "collection":"batches",
+    "connection.uri": "mongodb://mongo:27017/",
+    "database": "pixpro_readmodel",
+
+
+    "transforms":"wrapKey",
+    "transforms.wrapKey.type":"org.apache.kafka.connect.transforms.HoistField$Key",
+    "transforms.wrapKey.field":"_id",
+
+
+
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+
+
+    "document.id.strategy": "com.mongodb.kafka.connect.sink.processor.id.strategy.ProvidedInKeyStrategy",
+    "writemodel.strategy": "com.mongodb.kafka.connect.sink.writemodel.strategy.ReplaceOneDefaultStrategy"
+  }
+}
