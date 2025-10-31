@@ -187,7 +187,7 @@ sync-develop:
   stage: sync
   image: alpine/git
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
   before_script:
     - git config --global user.email "$GIT_EMAIL"
     - git config --global user.name "$LOGIN_USER"
