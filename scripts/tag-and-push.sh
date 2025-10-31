@@ -6,6 +6,18 @@ VERSION="$NEW_VERSION"
 BRANCH="$CI_COMMIT_BRANCH"
 IMAGE="$CI_REGISTRY_IMAGE"
 
+set -x
+echo "DEBUG: NEW_VERSION='$NEW_VERSION'"
+echo "DEBUG: CI_REGISTRY_IMAGE='$CI_REGISTRY_IMAGE'"
+echo "DEBUG: CI_COMMIT_BRANCH='$CI_COMMIT_BRANCH'"
+echo "DEBUG: VERSION='$VERSION'"
+echo "DEBUG: IMAGE='$IMAGE'"
+echo "DEBUG: BRANCH='$BRANCH'"
+
+echo "Detected version: $VERSION"
+echo "Detected branch: $BRANCH"
+echo "Detected repository: $IMAGE"
+
 echo "Detected version: $VERSION"
 echo "Detected branch: $BRANCH"
 echo "Detected repository: $IMAGE"
