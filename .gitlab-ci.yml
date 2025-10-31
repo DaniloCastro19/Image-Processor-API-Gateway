@@ -5,6 +5,7 @@ stages:
   - version
   - build-image
   - push
+  - sync
 
 
 workflow:
@@ -182,3 +183,18 @@ push-image:
     - build-image
 
 
+sync-develop:
+  stage: sync
+  image: alpine/git
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  before_script:
+    - git config --global user.email "$GIT_EMAIL"
+    - git config --global user.name "$LOGIN_USER"
+    - git remote set-url origin "https://${LOGIN_USER}:${GITLAB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git"
+  script:
+    - git fetch origin
+    - git checkout develop
+    - git pull origin develop --rebase
+    - git merge origin/main --no-edit
+    - git push origin develop
