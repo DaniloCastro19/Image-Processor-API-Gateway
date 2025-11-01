@@ -8,6 +8,7 @@ IMAGE="$CI_REGISTRY_IMAGE"
 
 set -x
 
+
 echo "Detected version: $VERSION"
 echo "Detected branch: $BRANCH"
 echo "Detected repository: $IMAGE"

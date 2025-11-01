@@ -146,12 +146,12 @@ build-image:
   script:
     - |
       echo "Building image version: $NEW_VERSION"
-
       docker build -t "$CI_REGISTRY_IMAGE":$NEW_VERSION .
       echo "Image build: $CI_REGISTRY_IMAGE:$NEW_VERSION"
+      docker save "$CI_REGISTRY_IMAGE:$NEW_VERSION" -o image.tar
   artifacts:
     paths:
-      - docker-image.tar
+      - image.tar
     expire_in: 1 hour
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
@@ -174,6 +174,9 @@ push-image:
     - chmod +x scripts/tag-and-push.sh
     - echo "$REGISTRY_TOKEN" | docker login registry.gitlab.com -u $LOGIN_USER --password-stdin
   script:
+    - echo "Loading image artifact..."
+    - docker load -i image.tar
+    - echo "Image loaded. Ready to push..."
     - ./scripts/tag-and-push.sh
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
