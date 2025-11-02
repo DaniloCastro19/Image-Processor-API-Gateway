@@ -19,8 +19,6 @@ export const IMAGE_RESPONSE_TOPICS = {
 }
 
 export const ENV = {
-    DB_KIND: (process.env.DB_KIND ?? "mysql") as "mysql" | "mongo",
     MYSQL_URL: process.env.DATABASE_URL ?? "",
-    MONGO_URL: process.env.MONGO_URL ?? "mongodb://root:root@localhost:27017/pixpro",
-};
-
+    MONGO_URL: process.env.MONGO_URL ?? "mongodb://mongo:27017/pixpro_readmodel",
+}

@@ -2,71 +2,92 @@ import type { IBatchRepository } from "../../DomainLayer/interfaces/IBatchReposi
 import type { ICategoryRepository } from "../../DomainLayer/interfaces/ICategoryRepository";
 import type { IImageRequestRepository } from "../../DomainLayer/interfaces/IImageRequestRepository";
 import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository";
-import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository";
-import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository";
-import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository";
-import { connectMongo } from "../../InfrastructureLayer/repositories/mongo/MongoConnection";
-import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
+
 import { BatchPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/BatchPrismaRepository";
 import { CategoryPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/CategoryPrismaRepository";
 import { ImageRequestPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/ImageRequestPrismaRepository";
-import { prisma } from "../../InfrastructureLayer/repositories/prisma/PrismaClient";
 import { UserPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/UserPrismaRepository";
+import { prisma } from "../../InfrastructureLayer/repositories/prisma/PrismaClient";
+
+import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository";
+import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository";
+import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository";
+import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
+import { connectMongo } from "../../InfrastructureLayer/repositories/mongo/MongoConnection";
+
 import { ENV } from "../config/environments";
 import { ImageService } from "../services/ImageService";
 
 export class ServiceContainer {
 
-    // Services
-    private static imageService: ImageService;
+    // write side (MySQL / Prisma)
+    private static categoryWriteRepo: ICategoryRepository | null = null;
+    private static batchWriteRepo: IBatchRepository | null = null;
+    private static imageReqWriteRepo: IImageRequestRepository | null = null;
+    private static userWriteRepo: IUserRepository | null = null;
 
-    private static categoryRepo: ICategoryRepository | null = null;
-    private static batchRepo: IBatchRepository | null = null;
-    private static imageReqRepo: IImageRequestRepository | null = null;
-    private static userRepo: IUserRepository | null = null;
+    // read side (Mongo)
+    private static categoryReadRepo: ICategoryRepository | null = null;
+    private static batchReadRepo: IBatchRepository | null = null;
+    private static imageReqReadRepo: IImageRequestRepository | null = null;
+    private static userReadRepo: IUserRepository | null = null;
 
+    private static imageService: ImageService | null = null;
 
     public static async initialize(): Promise<void> {
-        if (ENV.DB_KIND === "mysql") {
-            await prisma.$connect();
-            this.categoryRepo = new CategoryPrismaRepository();
-            this.batchRepo = new BatchPrismaRepository();
-            this.imageReqRepo = new ImageRequestPrismaRepository();
-            this.userRepo = new UserPrismaRepository();
-        } else {
-            await connectMongo(ENV.MONGO_URL);
-            this.categoryRepo = new CategoryMongoRepository();
-            this.batchRepo = new BatchMongoRepository();
-            this.imageReqRepo = new ImageRequestMongoRepository();
-            this.userRepo = new UserMongoRepository();
-        }
+        await prisma.$connect();
+        this.categoryWriteRepo = new CategoryPrismaRepository();
+        this.batchWriteRepo = new BatchPrismaRepository();
+        this.imageReqWriteRepo = new ImageRequestPrismaRepository();
+        this.userWriteRepo = new UserPrismaRepository();
+
+        await connectMongo(ENV.MONGO_URL);
+        this.categoryReadRepo = new CategoryMongoRepository();
+        this.batchReadRepo = new BatchMongoRepository();
+        this.imageReqReadRepo = new ImageRequestMongoRepository();
+        this.userReadRepo = new UserMongoRepository();
 
         this.imageService = new ImageService();
-        await this.imageService.init();
     }
 
-    // Services Getter
+    // COMMAND REPOS (MySQL)
+    public static getCategoryCommandRepo(): ICategoryRepository {
+        if (!this.categoryWriteRepo) throw new Error("Service container not initialized");
+        return this.categoryWriteRepo;
+    }
+    public static getBatchCommandRepo(): IBatchRepository {
+        if (!this.batchWriteRepo) throw new Error("Service container not initialized");
+        return this.batchWriteRepo;
+    }
+    public static getImageRequestCommandRepo(): IImageRequestRepository {
+        if (!this.imageReqWriteRepo) throw new Error("Service container not initialized");
+        return this.imageReqWriteRepo;
+    }
+    public static getUserCommandRepo(): IUserRepository {
+        if (!this.userWriteRepo) throw new Error("Service container not initialized");
+        return this.userWriteRepo;
+    }
+
+    // QUERY REPOS (Mongo)
+    public static getCategoryQueryRepo(): ICategoryRepository {
+        if (!this.categoryReadRepo) throw new Error("Service container not initialized");
+        return this.categoryReadRepo;
+    }
+    public static getBatchQueryRepo(): IBatchRepository {
+        if (!this.batchReadRepo) throw new Error("Service container not initialized");
+        return this.batchReadRepo;
+    }
+    public static getImageRequestQueryRepo(): IImageRequestRepository {
+        if (!this.imageReqReadRepo) throw new Error("Service container not initialized");
+        return this.imageReqReadRepo;
+    }
+    public static getUserQueryRepo(): IUserRepository {
+        if (!this.userReadRepo) throw new Error("Service container not initialized");
+        return this.userReadRepo;
+    }
+
     public static getImageService(): ImageService {
         if (!this.imageService) throw new Error("Service container not initialized");
         return this.imageService;
-    }
-
-    public static getCategoryRepository(): ICategoryRepository {
-        if (!this.categoryRepo) throw new Error("Service container not initialized");
-        return this.categoryRepo;
-    }
-    public static getBatchRepository(): IBatchRepository {
-        if (!this.batchRepo) throw new Error("Service container not initialized");
-        return this.batchRepo;
-    }
-    public static getImageRequestRepository(): IImageRequestRepository {
-        if (!this.imageReqRepo) throw new Error("Service container not initialized");
-        return this.imageReqRepo;
-    }
-
-    // getter
-    public static getUserRepository(): IUserRepository {
-        if (!this.userRepo) throw new Error("Service container not initialized");
-        return this.userRepo;
     }
 }
