@@ -15,7 +15,7 @@ export function createImageRouter(imageService: IImageService): Router {
      * @summary Send a request to detect objects in image(s) with AI processor.
      * @tags Image
      * @consumes multipart/form-data
-     * @param {file} image.formData.required - Image file to send
+     * @param {string} image.formData.required - Image file to process - supported formats: jpeg, png.
      * @return {DetectObjectResponse} 200 - List of objects detected
      * @return {object} 400 - No image provided
      * @return {object} 500 - Server error

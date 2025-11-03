@@ -7,6 +7,12 @@
 export interface Image {
     // imageId: string -> Must have
     imageData: string; // Base64 img
+    file?: {
+        buffer: Buffer,
+        mimeType: string,
+        originalName: string,
+        size: number,
+    }
     metadata?: ImageMetadata
 }
 
