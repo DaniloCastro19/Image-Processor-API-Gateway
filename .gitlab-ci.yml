@@ -108,11 +108,11 @@ app-versioning:
 
     - |
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
-        npm version patch -m "CI: Increment patch version to %s [skip ci]"
+        npm version patch -m "CI: Increment patch version to %s"
       elif [ "$CI_COMMIT_BRANCH" == "develop" ]; then
-        npm version minor -m "CI: Increment minor version to %s [skip ci]"
+        npm version minor -m "CI: Increment minor version to %s"
       elif [ "$CI_COMMIT_BRANCH" == "main" ]; then
-        npm version major -m "CI: Increment major version to %s [skip ci]"
+        npm version major -m "CI: Increment major version to %s"
       fi
 
     - git push origin "$CI_COMMIT_BRANCH" --follow-tags
