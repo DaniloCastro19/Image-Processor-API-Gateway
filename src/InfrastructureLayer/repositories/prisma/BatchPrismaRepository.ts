@@ -2,6 +2,14 @@ import type { IBatchRepository } from "../../../DomainLayer/interfaces/IBatchRep
 import type { BatchEntity } from "../../../DomainLayer/models/BatchEntity";
 import { prisma } from "./PrismaClient";
 
+type BatchPrismaRow = {
+    id: string;
+    categorie_id: string;
+    created_at: Date | null;
+    operation: string | null;
+};
+
+
 export class BatchPrismaRepository implements IBatchRepository {
     async create(input: Omit<BatchEntity, "id">): Promise<BatchEntity> {
         const created = await prisma.batches.create({
@@ -36,7 +44,7 @@ export class BatchPrismaRepository implements IBatchRepository {
             where: { categorie_id: categoryId },
         });
 
-        return rows.map((r) => ({
+        return rows.map((r: BatchPrismaRow) => ({
             id: r.id,
             categoryId: r.categorie_id,
             createdAt: r.created_at ?? new Date(),

@@ -2,6 +2,15 @@ import type { IImageRequestRepository } from "../../../DomainLayer/interfaces/II
 import type { ImageRequestEntity } from "../../../DomainLayer/models/ImageRequestEntity";
 import { prisma } from "./PrismaClient";
 
+type ImageRequestPrismaRow = {
+    id: string;
+    user_id: string;
+    batche_id: string;
+    signed_url: string;
+    processing_metadata: string | null;
+    timestamp: Date | null;
+};
+
 export class ImageRequestPrismaRepository implements IImageRequestRepository {
     async create(input: Omit<ImageRequestEntity, "id">): Promise<ImageRequestEntity> {
         const created = await prisma.image_requests.create({
@@ -42,7 +51,7 @@ export class ImageRequestPrismaRepository implements IImageRequestRepository {
             where: { batche_id: batchId },
         });
 
-        return rows.map((r) => ({
+        return rows.map((r: ImageRequestPrismaRow) => ({
             id: r.id,
             userId: r.user_id,
             batchId: r.batche_id,
@@ -57,7 +66,7 @@ export class ImageRequestPrismaRepository implements IImageRequestRepository {
             where: { user_id: userId },
         });
 
-        return rows.map((r) => ({
+        return rows.map((r: ImageRequestPrismaRow) => ({
             id: r.id,
             userId: r.user_id,
             batchId: r.batche_id,
