@@ -1,11 +1,11 @@
 /**
- * Representa a un usuario del sistema.
+ * Represents a system user.
  * @typedef {object} UserEntity
- * @property {string} id UUID del usuario.
- * @property {string} username Nombre de usuario (único).
- * @property {string} email Correo del usuario (único).
- * @property {string} password Hash de contraseña.
- * @property {Date} createdAt Fecha de creación.
+ * @property {string} id User UUID.
+ * @property {string} username Unique username.
+ * @property {string} email Unique user email.
+ * @property {string} password Password hash.
+ * @property {Date} createdAt Creation date.
  */
 export interface UserEntity {
     readonly id: string;

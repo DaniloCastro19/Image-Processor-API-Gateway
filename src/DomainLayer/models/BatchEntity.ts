@@ -1,8 +1,8 @@
 /**
- * Lote de procesamiento.
+ * Processing batch.
  * @typedef {object} BatchEntity
  * @property {string} id
- * @property {string} categoryId  UUID de la categoría (consistent naming)
+ * @property {string} categoryId  UUID of the category (consistent naming)
  * @property {Date} createdAt
  * @property {string} operation
  */

@@ -7,13 +7,13 @@ import { BatchPrismaRepository } from "../../InfrastructureLayer/repositories/pr
 import { CategoryPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/CategoryPrismaRepository";
 import { ImageRequestPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/ImageRequestPrismaRepository";
 import { UserPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/UserPrismaRepository";
-import { prisma } from "../../InfrastructureLayer/repositories/prisma/PrismaClient";
+import { prisma } from "../../InfrastructureLayer/adapters/PrismaClient";
 
 import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository";
 import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository";
 import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository";
 import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
-import { connectMongo } from "../../InfrastructureLayer/repositories/mongo/MongoConnection";
+import { connectMongo } from "../../InfrastructureLayer/adapters/MongoConnection";
 
 import { envs } from "../config/environments";
 import { ImageService } from "../services/ImageService";

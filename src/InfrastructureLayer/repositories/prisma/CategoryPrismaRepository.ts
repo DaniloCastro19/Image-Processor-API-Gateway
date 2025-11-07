@@ -1,6 +1,6 @@
 import type { ICategoryRepository } from "../../../DomainLayer/interfaces/ICategoryRepository";
 import type { CategoryEntity } from "../../../DomainLayer/models/CategoryEntity";
-import { prisma } from "./PrismaClient";
+import { prisma } from "../../adapters/PrismaClient";
 
 
 export class CategoryPrismaRepository implements ICategoryRepository {

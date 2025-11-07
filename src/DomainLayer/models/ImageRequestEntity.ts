@@ -1,12 +1,12 @@
 /**
- * Solicitud de procesamiento de imagen.
+ * Image processing request.
  * @typedef {object} ImageRequestEntity
  * @property {string} id UUID.
- * @property {string} userId UUID del autor de la solicitud.
- * @property {string} batchId UUID del lote.
- * @property {string} signedUrl URL firmada del archivo fuente.
- * @property {string} processingMetadata Metadatos (string plano por ahora).
- * @property {Date} timestamp Fecha/hora de la solicitud.
+ * @property {string} userId UUID of the request author.
+ * @property {string} batchId UUID of the batch.
+ * @property {string} signedUrl Signed URL of the source file.
+ * @property {string} processingMetadata Metadata (plain string for now).
+ * @property {Date} timestamp Date/time of the request.
  */
 export interface ImageRequestEntity {
     readonly id: string;

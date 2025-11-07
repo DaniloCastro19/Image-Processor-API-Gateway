@@ -1,9 +1,9 @@
 /**
- * Categoría de imágenes creada por un usuario.
+ * Image category created by a user.
  * @typedef {object} CategoryEntity
  * @property {string} id UUID.
- * @property {string} userId UUID del propietario.
- * @property {string} name Nombre visible de la categoría.
+ * @property {string} userId UUID of the owner.
+ * @property {string} name Display name of the category.
  */
 export interface CategoryEntity {
     readonly id: string;
