@@ -10,15 +10,12 @@ stages:
 
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /^CI:/
-      when: never
-    
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: always
       variables:
         PIPELINE_TYPE: "MR"
 
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(main|develop|hotfix\/)/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(main|develop|hotfix\/)/ && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
       when: always
       variables:
         PIPELINE_TYPE: "DEPLOY"
@@ -123,7 +120,7 @@ app-versioning:
         npm version major -m "CI: Increment major version to %s [skip ci]"
       fi
 
-    - git push origin "$CI_COMMIT_BRANCH" --follow-tags -o ci.skip
+    - git push origin "$CI_COMMIT_BRANCH" --follow-tags
 
     - NEW_VERSION=$(node -p "require('./package.json').version")
     - echo "NEW_VERSION=$NEW_VERSION" > version.env
@@ -135,9 +132,9 @@ app-versioning:
       - package.json
     expire_in: 1 hour
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /^CI:/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
 
 
 build-image:
@@ -162,9 +159,9 @@ build-image:
       - image.tar
     expire_in: 1 hour
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /^CI:/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
   dependencies:
     - app-versioning
 
@@ -188,9 +185,9 @@ push-image:
     - echo "Image loaded. Ready to push..."
     - ./scripts/tag-and-push.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /^CI:/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /^CI:/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
   dependencies:
     - build-image
 
@@ -199,7 +196,7 @@ sync-develop:
   stage: sync
   image: alpine/git
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /^CI:/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
   before_script:
     - git config --global user.email "$GIT_EMAIL"
     - git config --global user.name "$LOGIN_USER"
@@ -209,4 +206,4 @@ sync-develop:
     - git checkout develop
     - git pull origin develop --rebase
     - git merge origin/main --no-edit
-    - git push origin develop -o ci.skip
+    - git push origin develop
