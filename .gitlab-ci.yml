@@ -15,13 +15,12 @@ workflow:
       variables:
         PIPELINE_TYPE: "MR"
 
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(main|develop|hotfix\/)/ && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(main|develop|hotfix\/)/
       when: always
       variables:
         PIPELINE_TYPE: "DEPLOY"
 
     - when: never
-
 
 
 image: docker:24.0
@@ -106,11 +105,9 @@ app-versioning:
     - git remote set-url origin "https://${LOGIN_USER}:${GITLAB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git"
     - npm ci
     - echo "$REGISTRY_TOKEN" | docker login registry.gitlab.com -u $LOGIN_USER --password-stdin
-
   script:
     - git fetch --all
     - git checkout -B "$CI_COMMIT_BRANCH"
-
     - |
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
         npm version patch -m "CI: Increment patch version to %s"
@@ -119,12 +116,9 @@ app-versioning:
       elif [ "$CI_COMMIT_BRANCH" == "main" ]; then
         npm version major -m "CI: Increment major version to %s"
       fi
-
     - git push origin "$CI_COMMIT_BRANCH" --follow-tags -o ci.skip
-
     - NEW_VERSION=$(node -p "require('./package.json').version")
     - echo "NEW_VERSION=$NEW_VERSION" > version.env
-
   artifacts:
     reports:
       dotenv: version.env
@@ -132,9 +126,9 @@ app-versioning:
       - package.json
     expire_in: 1 hour
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\//
 
 
 build-image:
@@ -159,9 +153,9 @@ build-image:
       - image.tar
     expire_in: 1 hour
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\//
   dependencies:
     - app-versioning
 
@@ -185,9 +179,9 @@ push-image:
     - echo "Image loaded. Ready to push..."
     - ./scripts/tag-and-push.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\// && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^hotfix\//
   dependencies:
     - build-image
 
@@ -196,7 +190,7 @@ sync-develop:
   stage: sync
   image: alpine/git
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip ci\]/
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
   before_script:
     - git config --global user.email "$GIT_EMAIL"
     - git config --global user.name "$LOGIN_USER"
@@ -206,4 +200,4 @@ sync-develop:
     - git checkout develop
     - git pull origin develop --rebase
     - git merge origin/main --no-edit
-    - git push origin develop
+    - git push origin develop -o ci.skip
