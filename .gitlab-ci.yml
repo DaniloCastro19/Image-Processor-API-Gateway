@@ -113,7 +113,6 @@ app-versioning:
   script:
     - git fetch --all
     - git checkout -B "$CI_COMMIT_BRANCH"
-    - git reset --hard "origin/$CI_COMMIT_BRANCH"
 
     - |
       if [[ "$CI_COMMIT_BRANCH" =~ ^hotfix/ ]]; then
