@@ -15,7 +15,7 @@ import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositor
 import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
 import { connectMongo } from "../../InfrastructureLayer/repositories/mongo/MongoConnection";
 
-import { ENV } from "../config/environments";
+import { envs } from "../config/environments";
 import { ImageService } from "../services/ImageService";
 
 export class ServiceContainer {
@@ -41,7 +41,7 @@ export class ServiceContainer {
         this.imageReqWriteRepo = new ImageRequestPrismaRepository();
         this.userWriteRepo = new UserPrismaRepository();
 
-        await connectMongo(ENV.MONGO_URL);
+        await connectMongo(envs.MONGO_URL);
         this.categoryReadRepo = new CategoryMongoRepository();
         this.batchReadRepo = new BatchMongoRepository();
         this.imageReqReadRepo = new ImageRequestMongoRepository();

@@ -4,6 +4,8 @@ import env from 'env-var';
 export const envs = {
     KAFKA_BROKER_CONNECTION_STRING: env.get('KAFKA_BROKER_CONNECTION_STRING').default("localhost:19092").asString,
     API_PORT: env.get('API_PORT').default(3000).asPortNumber,
+    MYSQL_URL: process.env.DATABASE_URL ?? "",
+    MONGO_URL: process.env.MONGO_URL ?? "mongodb://mongo:27017/pixpro_readmodel",
 }
 
 export const IMAGE_PROCESSING_TOPICS = {
@@ -16,9 +18,4 @@ export const IMAGE_RESPONSE_TOPICS = {
     DETECT_OBJECTS: "image.detection.object.response",
     APPLY_EFFECTS: "image.apply.effects.response",
     ENHACE_IMAGE: "image.enhace.response",
-}
-
-export const ENV = {
-    MYSQL_URL: process.env.DATABASE_URL ?? "",
-    MONGO_URL: process.env.MONGO_URL ?? "mongodb://mongo:27017/pixpro_readmodel",
 }
