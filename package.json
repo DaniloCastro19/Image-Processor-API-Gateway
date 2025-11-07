@@ -1,6 +1,6 @@
 {
   "name": "pixpro-back-end",
-  "version": "1.0.653",
+  "version": "1.0.654",
   "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
   "main": "dist/server.js",
   "type": "module",
