@@ -17,7 +17,6 @@ export class ImageController implements IImageController{
                 message: 'Image not provided.'
                 });
             }
-            console.log(`Received file: ${req.file.originalname}, Size: ${req.file.size} bytes`);
             const imageBase64 = req.file.buffer.toString('base64');
             const imageDataUrl =`data:${req.file.mimetype};base64,${imageBase64}`;
 
