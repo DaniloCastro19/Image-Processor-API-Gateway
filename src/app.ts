@@ -6,6 +6,7 @@ import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { envs } from './ApplicationLayer/config/environments';
+import cors from 'cors';
 
 export async function bootstrap() {
     await ServiceContainer.inittialize();
@@ -40,6 +41,9 @@ export async function bootstrap() {
 
     // Middlewares
     app.use(express.json())
+    app.use(cors({
+        origin: '*'
+    }));
 
     // Routes
     app.get("/", (req: Request, res: Response) => {

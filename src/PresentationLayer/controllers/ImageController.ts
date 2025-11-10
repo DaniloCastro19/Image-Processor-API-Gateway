@@ -11,8 +11,19 @@ export class ImageController implements IImageController{
     
     detectObjects = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            const body = req.body as Image || Array<Image>;
-            const result = await this.imageService.detectObjects(body);
+            if (!req.file){
+                return res.status(400).json({
+                success: false,
+                message: 'Image not provided.'
+                });
+            }
+            const imageBase64 = req.file.buffer.toString('base64');
+            const imageDataUrl =`data:${req.file.mimetype};base64,${imageBase64}`;
+
+            const image: Image = {
+                imageData: imageDataUrl
+            }
+            const result = await this.imageService.detectObjects(image);
             return res.status(200).json({
                 success: true,
                 data: result

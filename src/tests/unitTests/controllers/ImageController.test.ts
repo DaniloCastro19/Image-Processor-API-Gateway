@@ -20,14 +20,18 @@ describe("ImageService", () => {
     let mockStatus: jest.Mock;
 
     // !: If entity is extended this must be extended
-    const mockImage: Image = {
-        imageData: "img1",
-        metadata: {
-            filename: "test1.png",
-            size: 1024,
-            format: 'png'
-        }
-    }
+    const mockFile = {
+        fieldname: 'image',
+        originalname: 'test.png',
+        encoding: '7bit',
+        mimetype: 'image/png',
+        buffer: Buffer.from('fake-image-data'),
+        size: 1024,
+        destination: '',
+        filename: 'test.png',
+        path: ''
+    // eslint-disable-next-line no-undef
+    } as Express.Multer.File
 
     // !: If entity is extended this must be extended
     const mockResponseData: DetectObjectResponse = {
@@ -43,31 +47,29 @@ describe("ImageService", () => {
 
     
     beforeEach(() => {
-    
-    // Extend here if the IImageService is extended
-    mockImageService = {
-        detectObjects: jest.fn(),
-        init: jest.fn(),
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any;
+        // Extend here if the IImageService is extended
+        mockImageService = {
+            detectObjects: jest.fn(),
+            init: jest.fn(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any;
 
-    mockRequest = {
-        body: mockImage
-    }
+        mockRequest = {
+            file: mockFile
+        }
+        
+        // Mock response
+        mockJson = jest.fn();
+        mockStatus = jest.fn().mockReturnValue({ json: mockJson });
 
-    // Mock response
-    mockJson = jest.fn();
-    mockStatus = jest.fn().mockReturnValue({ json: mockJson });
+        mockResponse = {
+            status: mockStatus,
+            json: mockJson
+        }
 
-    mockResponse = {
-        status: mockStatus,
-        json: mockJson
-    }
+        mockNext = jest.fn();
 
-    mockNext = jest.fn();
-
-    imageController = new ImageController(mockImageService);
-    
+        imageController = new ImageController(mockImageService);
     });
 
     afterEach(() => {
@@ -83,35 +85,35 @@ describe("ImageService", () => {
             mockResponse as Response,
             mockNext as NextFunction
         );
+
+        const expectedImage: Image = {
+            imageData: `data:image/png;base64,${Buffer.from('fake-image-data').toString('base64')}`
+        }
         
-        expect(mockImageService.detectObjects).toHaveBeenCalledWith(mockImage);
+        expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
         expect(mockStatus).toHaveBeenCalledWith(200);
         expect(mockJson).toHaveBeenCalledWith({
             success: true,
             data: mockResponseData
         });
+        expect(mockNext).not.toHaveBeenCalled();
 
     });
 
     // Edge case
-    it('should process array of images sucessfully', async () => {
-        const imageArray = [mockImage, {...mockImage, ImageData:'base64-image-data-2'}];
-
-        mockRequest.body = imageArray;
-        mockImageService.detectObjects.mockResolvedValue(mockResponseData);
+    it('return 400 when no file is provided', async () => {
+        mockRequest.file = undefined;
 
         await imageController.detectObjects(
             mockRequest as Request,
             mockResponse as Response,
             mockNext
         );
-        
-        expect(mockImageService.detectObjects).toHaveBeenCalledWith(imageArray);
-        expect(mockStatus).toHaveBeenCalledWith(200);
-        expect(mockJson).toHaveBeenCalledWith({
-            success: true,
-            data: mockResponseData
-        });
+
+        expect(mockStatus).toHaveBeenCalledWith(400);
+        expect(mockImageService.detectObjects).not.toHaveBeenCalled();
+        expect(mockNext).not.toHaveBeenCalled();
+
     });
 
     // Negative case
@@ -125,8 +127,17 @@ describe("ImageService", () => {
             mockResponse as Response,
             mockNext
         );
+
+        const expectedImage: Image = {
+            imageData: `data:image/png;base64,${Buffer.from('fake-image-data').toString('base64')}`
+        }
         
-        expect(mockImageService.detectObjects).toHaveBeenCalledWith(mockImage);
+        expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
         expect(mockNext).toHaveBeenCalledWith(serviceError);
+        expect(mockStatus).toHaveBeenCalledWith(500);
+        expect(mockJson).toHaveBeenCalledWith({
+            success: false,
+            message: serviceError
+        });
     });
 });
