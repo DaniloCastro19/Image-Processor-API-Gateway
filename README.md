@@ -53,3 +53,26 @@ npm run coverage
 ```
 npm run build
 ```
+
+---
+
+### Prisma initialization
+
+
+1. Start the database container
+
+    `npm run db:up`
+
+2. Pull the current structure from the database
+
+    `npm run prisma:pull`
+
+3. Generate the Prisma client
+
+    `npm run prisma:gen`
+
+**Open Prisma Studio to explore data**
+
+*If you need to view the database, you can use Prisma Studio in your browser.*
+
+`npm run prisma:studio`

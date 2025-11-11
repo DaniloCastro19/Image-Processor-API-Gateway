@@ -6,10 +6,11 @@ import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { envs } from './ApplicationLayer/config/environments';
+export const app = express();
 import cors from 'cors';
 
 export async function bootstrap() {
-    await ServiceContainer.inittialize();
+    await ServiceContainer.initialize();
     
     const app = express();
     const __filename = fileURLToPath(import.meta.url);
@@ -27,7 +28,7 @@ export async function bootstrap() {
         },
         servers: [
             {
-                url: `http://localhost${envs.API_PORT}`,
+                url: `http://localhost:${envs.API_PORT}`,
                 description: 'Development server'
             }
         ],

@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id             String           @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
+  username       String           @unique(map: "username") @db.VarChar(255)
+  email          String           @unique(map: "email") @db.VarChar(255)
+  password       String           @db.VarChar(255)
+  created_at     DateTime?        @default(now()) @db.DateTime(0)
+  categories     categories[]
+  image_requests image_requests[]
+
+  @@map("users")
+}
+
+model categories {
+  id      String    @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
+  user_id String    @db.Char(36)
+  name    String    @db.VarChar(255)
+  batches batches[]
+  user    users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "categories_ibfk_1")
+
+  @@index([user_id], map: "idx_categories_user_id")
+  @@map("categories")
+}
+
+model batches {
+  id             String           @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
+  categorie_id   String           @db.Char(36)
+  created_at     DateTime?        @default(now()) @db.DateTime(0)
+  operation      String?          @db.VarChar(255)
+  categories     categories       @relation(fields: [categorie_id], references: [id], onDelete: Cascade, map: "batches_ibfk_1")
+  image_requests image_requests[]
+
+  @@index([categorie_id], map: "idx_batches_categorie_id")
+  @@map("batches")
+}
+
+model image_requests {
+  id                  String    @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
+  user_id             String    @db.Char(36)
+  batche_id           String    @db.Char(36)
+  signed_url          String    @db.Text
+  processing_metadata String?   @db.Text
+  timestamp           DateTime? @default(now()) @db.DateTime(0)
+  user                users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "image_requests_ibfk_1")
+  batches             batches   @relation(fields: [batche_id], references: [id], onDelete: Cascade, map: "image_requests_ibfk_2")
+
+  @@index([user_id], map: "idx_image_requests_user_id")
+  @@index([batche_id], map: "idx_image_requests_batche_id")
+  @@map("image_requests")
+}
