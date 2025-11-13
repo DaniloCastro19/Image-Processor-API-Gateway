@@ -1,9 +1,10 @@
 import {Consumer, Producer } from 'kafkajs';
 import { ImageService } from '../../../ApplicationLayer/services/ImageService';
 import * as SendImageForDetection from "../../../ApplicationLayer/useCases/broker/SendImageForDetection";
+import * as SendImageForEnhancement from "../../../ApplicationLayer/useCases/broker/SendImageForEnhancement";
 import KafkaAdapter from '../../../InfrastructureLayer/adapters/KafkaAdapter';
 import { Image } from '../../../DomainLayer/models/ImageEntity';
-import { DetectObjectResponse } from '../../../DomainLayer/dtos/ImageDTOs';
+import { DetectObjectResponse, EnhanceImageResponse } from '../../../DomainLayer/dtos/ImageDTOs';
 
 jest.mock('../../../InfrastructureLayer/adapters/KafkaAdapter');
 
@@ -14,6 +15,7 @@ describe("ImageService", () => {
     let mockProducer: jest.Mocked<Producer>;
     let mockConsumer: jest.Mocked<Consumer>;
     let mockDetectObjectsUseCase: { execute: jest.Mock};
+    let mockEnhanceImageUseCase: { execute: jest.Mock};
 
     // !: If entity is extended this must be extended
     const mockImage: Image = {
@@ -33,6 +35,19 @@ describe("ImageService", () => {
         detectedObjects: [{
             label: "person",
             confidence: 0.85,
+        }],
+        success: true
+    }
+
+    // !: If entity is extended this must be extended
+    const mockEnhanceResponse: EnhanceImageResponse = {
+        requestId: "test-request2",
+        processingTime: 2000,
+        timestamp: new Date().toString(),
+        enhancedImages: [{
+            imageData: "enhanced-img1",
+            originalImageId: "original-img1",
+            enhancementQuality: 0.95
         }],
         success: true
     }
@@ -59,6 +74,10 @@ describe("ImageService", () => {
             execute: jest.fn()
         }
 
+        mockEnhanceImageUseCase = {
+            execute: jest.fn()
+        }
+
 
         mockKafkaAdapter = {
             getInstance: jest.fn(),
@@ -75,12 +94,18 @@ describe("ImageService", () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             ()=> mockDetectObjectsUseCase as any
         )
+
+        jest.spyOn(SendImageForEnhancement, 'EnhanceImage').mockImplementation(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ()=> mockEnhanceImageUseCase as any
+        )
         imageService = new ImageService();
     });
 
     afterEach(() => {
         jest.clearAllMocks();
         (SendImageForDetection.DetectObjects as jest.Mock).mockRestore();
+        (SendImageForEnhancement.EnhanceImage as jest.Mock).mockRestore();
     });
 
     // Happy path
@@ -151,6 +176,68 @@ describe("ImageService", () => {
         mockDetectObjectsUseCase.execute.mockRejectedValue(new Error("Error: Kafka connection failed"))
 
         await expect(imageService.detectObjects(mockImage)).rejects.toThrow();
+    });
+
+    // Tests for enhanceImage method
+    describe('enhanceImage', () => {
+        // Happy path
+        it("should initialize successfully and process single image for enhancement", async () => {
+            
+            mockEnhanceImageUseCase.execute.mockResolvedValue(mockEnhanceResponse);
+
+            await imageService.init();
+
+            expect(mockKafkaAdapter.getProducer).toHaveBeenCalled();
+            expect(mockKafkaAdapter.getConsumer).toHaveBeenCalled();
+            expect(mockKafkaAdapter.executeAdminInitFunctions).toHaveBeenCalled();
+
+            expect(SendImageForEnhancement.EnhanceImage).toHaveBeenCalledWith(mockProducer, mockConsumer);
+
+            const result = await imageService.enhanceImage(mockImage);
+
+            // !: Careful here, if entity change or is extended, you must apply those changes here
+            expect(mockEnhanceImageUseCase.execute).toHaveBeenCalledWith({
+                requestId: expect.any(String), // UUID
+                images: [
+                    {
+                        imageData: mockImage.imageData
+                    }
+                ] 
+            });
+
+            expect(result).toEqual(mockEnhanceResponse);
+        });
+        
+        // Edge case
+        it("should handle empty image array by converting to single element array for enhancement", async () => {
+            
+            await imageService.init();
+            mockEnhanceImageUseCase.execute.mockResolvedValue(mockEnhanceResponse);
+
+            // Pass single image (not array), service should convert to array
+            const result = await imageService.enhanceImage(mockImage);
+
+            // !: Careful here, if entity change or is extended, you must apply those changes here
+            expect(mockEnhanceImageUseCase.execute).toHaveBeenCalledWith({
+                requestId: expect.any(String), // UUID
+                images: [
+                    {
+                        imageData: mockImage.imageData
+                    }
+                ] 
+            });
+
+            expect(result).toEqual(mockEnhanceResponse);
+        });
+
+        // Error case
+        it("should handle enhancement errors", async () => {
+            await imageService.init();
+
+            mockEnhanceImageUseCase.execute.mockRejectedValue(new Error("Error: Enhancement service failed"))
+
+            await expect(imageService.enhanceImage(mockImage)).rejects.toThrow();
+        });
     });
 
 });

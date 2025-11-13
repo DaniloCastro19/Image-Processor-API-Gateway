@@ -1,6 +1,6 @@
 import { DetectObjects } from "../../../ApplicationLayer/useCases/broker/SendImageForDetection";
 import {Consumer, Producer } from 'kafkajs';
-import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../../ApplicationLayer/config/environments";
+import { IMAGE_PROCESSING_TOPICS } from "../../../ApplicationLayer/config/environments";
 import { DetectObjectResponse, DetectObjectsRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 
 jest.mock('kafkajs');
@@ -10,7 +10,6 @@ describe("DetectObjects Use Case", () => {
     let detectObjects: DetectObjects;
     let mockProducer: jest.Mocked<Producer>;
     let mockConsumer: jest.Mocked<Consumer>;
-    let mockEachMessageHandler: jest.Mock;
 
     // !: Extend if Interface is extended
     const mockRequest: DetectObjectsRequest = {
@@ -40,7 +39,6 @@ describe("DetectObjects Use Case", () => {
     }
 
     beforeEach(() => {
-        mockEachMessageHandler = jest.fn();
         
         mockProducer = {
             send: jest.fn().mockResolvedValue([
@@ -56,9 +54,7 @@ describe("DetectObjects Use Case", () => {
 
         mockConsumer = {
             subscribe: jest.fn(),
-            run: jest.fn().mockImplementation(({ eachMessage }) => {
-                mockEachMessageHandler = eachMessage;
-            }),
+            run: jest.fn(),
             connect: jest.fn(),
             disconnect: jest.fn(),
             stop: jest.fn()
@@ -87,12 +83,8 @@ describe("DetectObjects Use Case", () => {
         });
 
         
-        await mockEachMessageHandler({
-            topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS,
-            message: {
-                value: Buffer.from(JSON.stringify(mockResponse))
-            }
-        });
+        // Simulate dispatcher delivering the response to the use case
+        detectObjects.handleResponse(mockResponse);
 
         await expect(executePromise).resolves.toEqual(mockResponse);
     });

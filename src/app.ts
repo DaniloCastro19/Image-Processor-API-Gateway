@@ -33,7 +33,7 @@ export async function bootstrap() {
             }
         ],
         apiDocsPath: './PresentationLayer/routes',
-        // eslint-disable-next-line no-restricted-globals
+         
         baseDir: __dirname,
         filesPattern: './**/*.ts'
     };
