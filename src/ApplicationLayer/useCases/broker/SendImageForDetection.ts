@@ -1,37 +1,19 @@
 
 import { Consumer, Producer } from "kafkajs";
-import { IMAGE_PROCESSING_TOPICS, IMAGE_RESPONSE_TOPICS } from "../../config/environments";
+import { IMAGE_PROCESSING_TOPICS } from "../../config/environments";
 import { DetectObjectResponse, DetectObjectsRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 import { BrokerPendingRequest } from "../../../DomainLayer/dtos/ImageDTOs";
 export class DetectObjects {
 
-    private pendingRequests = new Map<string, BrokerPendingRequest>;
+    private pendingRequests = new Map<string, BrokerPendingRequest<DetectObjectResponse>>();
     
     constructor(
         private readonly producer: Producer,
-        private readonly consumer: Consumer
-    ){
-        this.setupResponseConsumer();
-    }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        _consumer: Consumer
+    ){}
 
-    private setupResponseConsumer() {
-        this.consumer.subscribe({
-            topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS
-        });
-
-        this.consumer.run({
-            eachMessage: async ({topic, message}) => {
-                if (topic === IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS) {
-                    if (message.value != null){
-                        const response: DetectObjectResponse = JSON.parse(message.value.toString());
-                        this.handleResponse(response);
-                    }
-                }
-            }
-        });
-    }
-
-    private handleResponse(response: DetectObjectResponse) {
+    public handleResponse(response: DetectObjectResponse) {
         const pendingRequest = this.pendingRequests.get(response.requestId);
         if (pendingRequest) {
             clearTimeout(pendingRequest.timeout);

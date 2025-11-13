@@ -100,9 +100,12 @@ export default class KafkaAdapter {
                 topic: IMAGE_PROCESSING_TOPICS.ENHACE_IMAGE,
             }];
 
-            const topicsCreated = await this.admin.createTopics({topics: initTopics});
-
-            console.log(`Topics Created: ${topicsCreated}`);
+            try {
+                const topicsCreated = await this.admin.createTopics({topics: initTopics});
+                console.log(`Topics Created: ${topicsCreated}`);
+            } catch (error) {
+                console.error("Error creating Kafka topics:", error);
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response} from "express";
+import type { Express } from "express";
 import { ImageController } from "../../../PresentationLayer/controllers/ImageController";
 import { IImageService } from "../../../DomainLayer/interfaces/IImageService";
 import { Image } from "../../../DomainLayer/models/ImageEntity";
@@ -8,6 +9,7 @@ jest.mock('../../../ApplicationLayer/shared/AsyncHandler', () => ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     asyncHandler: (fn:any) => fn
 }));
+
 
 describe("ImageService", () => {
     
@@ -30,7 +32,6 @@ describe("ImageService", () => {
         destination: '',
         filename: 'test.png',
         path: ''
-    // eslint-disable-next-line no-undef
     } as Express.Multer.File
 
     // !: If entity is extended this must be extended
@@ -44,6 +45,7 @@ describe("ImageService", () => {
         }],
         success: true
     }
+
 
     
     beforeEach(() => {
@@ -118,7 +120,6 @@ describe("ImageService", () => {
 
     // Negative case
     it('should handle service errors and return error response', async () => {
-        
         const serviceError = new Error('Service unavailable');
         mockImageService.detectObjects.mockRejectedValue(serviceError);
 
@@ -137,7 +138,7 @@ describe("ImageService", () => {
         expect(mockStatus).toHaveBeenCalledWith(500);
         expect(mockJson).toHaveBeenCalledWith({
             success: false,
-            message: serviceError
+            message: serviceError.message
         });
     });
 });

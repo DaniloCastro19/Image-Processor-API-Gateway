@@ -42,9 +42,9 @@ export interface DetectObjectResponse {
     error?: string;
 }
 
-export interface BrokerPendingRequest {
-    resolve: (response: DetectObjectResponse) => void,
-    reject: (response: DetectObjectResponse) => void,
+export interface BrokerPendingRequest<T = DetectObjectResponse> {
+    resolve: (response: T) => void,
+    reject: (response: T) => void,
     // eslint-disable-next-line no-undef
     timeout: NodeJS.Timeout
 }
@@ -58,4 +58,41 @@ export interface BrokerPendingRequest {
 interface ObjectsDetected {
     label: string;
     confidence: number;
+}
+
+// Image Enhancement
+export interface EnhanceImageRequest {
+    requestId: string;
+    images: Array<Image>
+}
+
+/**
+ * @typedef {object} EnhanceImageResponse
+ * @property {string} requestId
+ * @property {boolean} success
+ * @property {number} processingTime
+ * @property {Array<EnhancedImage>} enhancedImages
+ * @property {string} timestamp
+ * @property {string} error
+ */
+export interface EnhanceImageResponse {
+
+    requestId: string;
+    success: boolean;
+    processingTime: number; 
+    enhancedImages: Array<EnhancedImage>;
+    timestamp: string;
+    error?: string;
+}
+
+/**
+ * @typedef {object} EnhancedImage
+ * @property {string} imageData
+ * @property {string} originalImageId
+ * @property {number} enhancementQuality
+ */
+export interface EnhancedImage {
+    imageData: string; 
+    originalImageId?: string;
+    enhancementQuality: number;
 }
