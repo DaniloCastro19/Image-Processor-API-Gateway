@@ -21,7 +21,7 @@ export class ImageController implements IImageController{
             }
             
             const image: Image = {
-                imageData: imageUrl
+                imageUrl: imageUrl
             }
             const result = await this.imageService.detectObjects(image);
             return res.status(200).json({
@@ -49,7 +49,7 @@ export class ImageController implements IImageController{
             }
 
             const image: Image = {
-                imageData: imageUrl
+                imageUrl: imageUrl
             }
 
             const result = await this.imageService.enhanceImage(image);

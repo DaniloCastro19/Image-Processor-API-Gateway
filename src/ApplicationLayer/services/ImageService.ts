@@ -69,7 +69,7 @@ export class ImageService implements IImageService{
         const request: DetectObjectsRequest = {
             requestId: randomUUID(),
             images: imageArray.map(img => ({
-                imageData: img.imageData
+                imageData: img.imageUrl
             }))
         };
         return await this.detectObjectsUseCase.execute(request);
@@ -82,7 +82,7 @@ export class ImageService implements IImageService{
         const request: EnhanceImageRequest = {
             requestId: randomUUID(),
             images: imageArray.map(img => ({
-                imageData: img.imageData
+                imageData: img.imageUrl
             }))
         };
         return await this.enhanceImageUseCase.execute(request);
