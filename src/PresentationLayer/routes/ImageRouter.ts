@@ -12,19 +12,19 @@ export function createImageRouter(imageService: IImageService): Router {
      * @summary Send a request to detect objects in image(s) with AI processor.
      * @tags Image
      * @consumes multipart/form-data
-     * @param {string} image.formData.required - Image file to process - supported formats: jpeg, png.
+     * @param {string} imageUrl - Image file to process - supported formats: jpeg, png.
      * @return {DetectObjectResponse} 200 - List of objects detected
      * @return {object} 400 - No image provided
      * @return {object} 500 - Server error
     */
-    router.post('/detect', filesUpload.single('image') ,controller.detectObjects);
+    router.post('/detect',controller.detectObjects);
 
     /**
      * POST /images/enhance
      * @summary Enhance image quality using AI processor.
      * @tags Image
      * @consumes multipart/form-data
-     * @param {string} image.formData.required - Image file to enhance - supported formats: jpeg, png.
+     * @param {string} imageUrl - Image url to enhance - supported formats: jpeg, png.
      * @return {EnhanceImageResponse} 200 - Success response
      * @return {object} 400 - No image provided
      * @return {object} 500 - Server error

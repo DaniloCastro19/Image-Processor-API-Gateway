@@ -6,7 +6,7 @@
  */
 export interface Image {
     // imageId: string -> Must have
-    imageData: string; // Base64 img
+    imageData: string; // img url
     file?: {
         buffer: Buffer,
         mimeType: string,
