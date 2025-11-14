@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { ImageController } from "../controllers/ImageController";
 import { IImageService } from "../../DomainLayer/interfaces/IImageService";
-import { filesUpload } from "../middleware/binaryFilesSupport";
 
 export function createImageRouter(imageService: IImageService): Router {
 
@@ -17,7 +16,7 @@ export function createImageRouter(imageService: IImageService): Router {
      * @return {object} 400 - No image provided
      * @return {object} 500 - Server error
     */
-    router.post('/detect',controller.detectObjects);
+    router.post('/detect', controller.detectObjects);
 
     /**
      * POST /images/enhance
@@ -29,7 +28,7 @@ export function createImageRouter(imageService: IImageService): Router {
      * @return {object} 400 - No image provided
      * @return {object} 500 - Server error
     */
-    router.post('/enhance', filesUpload.single('image'), controller.enhanceImage);
+    router.post('/enhance', controller.enhanceImage);
 
     return router;
 }

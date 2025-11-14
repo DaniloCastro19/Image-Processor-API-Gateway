@@ -41,7 +41,7 @@ export class ImageController implements IImageController{
         try{
             const {imageUrl} = req.body;
 
-            if (!req.file){
+            if (!imageUrl){
                 return res.status(400).json({
                     success: false,
                     message: 'ImageUrl not provided.'
