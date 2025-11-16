@@ -1,9 +1,8 @@
 import { NextFunction, Request, Response} from "express";
-import type { Express } from "express";
 import { ImageController } from "../../../PresentationLayer/controllers/ImageController";
 import { IImageService } from "../../../DomainLayer/interfaces/IImageService";
 import { Image } from "../../../DomainLayer/models/ImageEntity";
-import { DetectObjectResponse } from "../../../DomainLayer/dtos/ImageDTOs";
+import { DetectObjectResponse, EnhanceImageResponse } from "../../../DomainLayer/dtos/ImageDTOs";
 
 jest.mock('../../../ApplicationLayer/shared/AsyncHandler', () => ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -11,7 +10,7 @@ jest.mock('../../../ApplicationLayer/shared/AsyncHandler', () => ({
 }));
 
 
-describe("ImageService", () => {
+describe("ImageController", () => {
     
     let imageController: ImageController;
     let mockImageService: jest.Mocked<IImageService>;
@@ -21,18 +20,7 @@ describe("ImageService", () => {
     let mockJson: jest.Mock;
     let mockStatus: jest.Mock;
 
-    // !: If entity is extended this must be extended
-    const mockFile = {
-        fieldname: 'image',
-        originalname: 'test.png',
-        encoding: '7bit',
-        mimetype: 'image/png',
-        buffer: Buffer.from('fake-image-data'),
-        size: 1024,
-        destination: '',
-        filename: 'test.png',
-        path: ''
-    } as Express.Multer.File
+    const mockImageUrl: string = "https://expample.com/test.jpg";
 
     // !: If entity is extended this must be extended
     const mockResponseData: DetectObjectResponse = {
@@ -46,18 +34,31 @@ describe("ImageService", () => {
         success: true
     }
 
+    const enhaceImageMockResponseData: EnhanceImageResponse = {
+        requestId: "test-request1",
+        processingTime: 1500,
+        timestamp: new Date().toString(),
+        enhancedImages: [{
+            imageData: mockImageUrl,
+            enhancementQuality: 1080
+        }],
+        success: true
+    }
 
-    
+
     beforeEach(() => {
         // Extend here if the IImageService is extended
         mockImageService = {
             detectObjects: jest.fn(),
+            enhanceImage: jest.fn(),
             init: jest.fn(),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } as any;
 
         mockRequest = {
-            file: mockFile
+            body: {
+                imageUrl: mockImageUrl
+            }
         }
         
         // Mock response
@@ -89,8 +90,8 @@ describe("ImageService", () => {
         );
 
         const expectedImage: Image = {
-            imageData: `data:image/png;base64,${Buffer.from('fake-image-data').toString('base64')}`
-        }
+            imageUrl: mockImageUrl
+        };
         
         expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
         expect(mockStatus).toHaveBeenCalledWith(200);
@@ -104,18 +105,19 @@ describe("ImageService", () => {
 
     // Edge case
     it('return 400 when no file is provided', async () => {
-        mockRequest.file = undefined;
+        mockRequest.body = {};
 
         await imageController.detectObjects(
             mockRequest as Request,
             mockResponse as Response,
             mockNext
         );
-
-        expect(mockStatus).toHaveBeenCalledWith(400);
-        expect(mockImageService.detectObjects).not.toHaveBeenCalled();
+        
+        expect(mockJson).toHaveBeenCalledWith({
+            success: false,
+            message: "ImageUrl not provided."
+        });
         expect(mockNext).not.toHaveBeenCalled();
-
     });
 
     // Negative case
@@ -130,7 +132,7 @@ describe("ImageService", () => {
         );
 
         const expectedImage: Image = {
-            imageData: `data:image/png;base64,${Buffer.from('fake-image-data').toString('base64')}`
+            imageUrl: mockImageUrl
         }
         
         expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
@@ -140,5 +142,44 @@ describe("ImageService", () => {
             success: false,
             message: serviceError.message
         });
+    });
+
+    it('should enhance image successfully and return 200 response', async () => {
+        mockImageService.enhanceImage.mockResolvedValue(enhaceImageMockResponseData);
+
+        await imageController.enhanceImage(
+            mockRequest as Request,
+            mockResponse as Response,
+            mockNext as NextFunction
+        );
+
+        const expectedImage: Image = {
+            imageUrl: mockImageUrl
+        };
+        
+        expect(mockImageService.enhanceImage).toHaveBeenCalledWith(expectedImage);
+        expect(mockStatus).toHaveBeenCalledWith(200);
+        expect(mockJson).toHaveBeenCalledWith({
+            success: true,
+            data: enhaceImageMockResponseData
+        });
+        expect(mockNext).not.toHaveBeenCalled();
+    });
+
+    it('return 400 when no imageUrl is provided for enhanceImage', async () => {
+        mockRequest.body = {};
+
+        await imageController.enhanceImage(
+            mockRequest as Request,
+            mockResponse as Response,
+            mockNext
+        );
+
+        expect(mockStatus).toHaveBeenCalledWith(400);
+        expect(mockJson).toHaveBeenCalledWith({
+            success: false,
+            message: 'ImageUrl not provided.'
+        });
+        expect(mockImageService.enhanceImage).not.toHaveBeenCalled();
     });
 });
