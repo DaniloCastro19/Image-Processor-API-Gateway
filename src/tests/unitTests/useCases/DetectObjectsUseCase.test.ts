@@ -16,7 +16,7 @@ describe("DetectObjects Use Case", () => {
         requestId: "test-request1",
         images: [
             {
-                imageData: "img1",
+                imageUrl: "img1",
                 metadata: {
                     filename: "test1.png",
                     size: 1024,

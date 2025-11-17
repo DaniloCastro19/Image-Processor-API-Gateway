@@ -28,48 +28,48 @@ export class ImageService implements IImageService{
             // Initialize Consumer
             this.consumer = await this.kafkaAdapter.getConsumer();
 
-        // Initialize Use Cases
-        this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
-        this.enhanceImageUseCase = new EnhanceImage(this.producer, this.consumer);
+            // Initialize Use Cases
+            this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
+            this.enhanceImageUseCase = new EnhanceImage(this.producer, this.consumer);
 
-        // Unified consumer dispatcher: subscribe to response topics once
-        await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS });
-        await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE });
+            // Unified consumer dispatcher: subscribe to response topics once
+            await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS });
+            await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE });
 
-        await this.consumer.run({
-            eachMessage: async ({ topic, message }) => {
-                if (!message.value) return;
-                try {
-                    const payload = JSON.parse(message.value.toString());
-                    switch (topic) {
-                        case IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS:
-                            this.detectObjectsUseCase.handleResponse(payload);
-                            break;
-                        case IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE:
-                            this.enhanceImageUseCase.handleResponse(payload);
-                            break;
-                        default:
-                            break;
+            await this.consumer.run({
+                eachMessage: async ({ topic, message }) => {
+                    if (!message.value) return;
+                    try {
+                        const payload = JSON.parse(message.value.toString());
+                        switch (topic) {
+                            case IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS:
+                                this.detectObjectsUseCase.handleResponse(payload);
+                                break;
+                            case IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE:
+                                this.enhanceImageUseCase.handleResponse(payload);
+                                break;
+                            default:
+                                break;
+                        }
+                    } catch (err) {
+                        console.error(`Kafka dispatcher parse/route error: ${err}`);
                     }
-                } catch (err) {
-                    console.error(`Kafka dispatcher parse/route error: ${err}`);
                 }
-            }
-        });
+            });
             
         } catch (error) {
             console.error(`Error initializing service ${error}`);
         }
+        
     }
 
     async detectObjects(images: Image | Image []): Promise<DetectObjectResponse> {
-        
         const imageArray = Array.isArray(images) ? images : [images];
 
         const request: DetectObjectsRequest = {
             requestId: randomUUID(),
-            images: imageArray.map(img => ({
-                imageData: img.imageData
+            images: imageArray.map(img=> ({
+                imageUrl: img.imageUrl
             }))
         };
         return await this.detectObjectsUseCase.execute(request);
@@ -82,7 +82,7 @@ export class ImageService implements IImageService{
         const request: EnhanceImageRequest = {
             requestId: randomUUID(),
             images: imageArray.map(img => ({
-                imageData: img.imageData
+                imageUrl: img.imageUrl
             }))
         };
         return await this.enhanceImageUseCase.execute(request);

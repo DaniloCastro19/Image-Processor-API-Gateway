@@ -48,6 +48,7 @@ export class ServiceContainer {
         this.userReadRepo = new UserMongoRepository();
 
         this.imageService = new ImageService();
+        await this.imageService.init();
     }
 
     // COMMAND REPOS (MySQL)

@@ -19,7 +19,7 @@ describe("ImageService", () => {
 
     // !: If entity is extended this must be extended
     const mockImage: Image = {
-        imageData: "img1",
+        imageUrl: "img1",
         metadata: {
             filename: "test1.png",
             size: 1024,
@@ -128,7 +128,7 @@ describe("ImageService", () => {
             requestId: expect.any(String), // UUID
             images: [
                 {
-                    imageData: mockImage.imageData
+                    imageUrl: mockImage.imageUrl
                 }
             ] 
         });
@@ -150,7 +150,7 @@ describe("ImageService", () => {
             requestId: expect.any(String), // UUID
             images: [
                 {
-                    imageData: mockImage.imageData
+                    imageUrl: mockImage.imageUrl
                 }
             ] 
         });
@@ -200,7 +200,7 @@ describe("ImageService", () => {
                 requestId: expect.any(String), // UUID
                 images: [
                     {
-                        imageData: mockImage.imageData
+                        imageUrl: mockImage.imageUrl
                     }
                 ] 
             });
@@ -222,7 +222,7 @@ describe("ImageService", () => {
                 requestId: expect.any(String), // UUID
                 images: [
                     {
-                        imageData: mockImage.imageData
+                        imageUrl: mockImage.imageUrl
                     }
                 ] 
             });

@@ -11,17 +11,17 @@ export class ImageController implements IImageController{
     
     detectObjects = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            if (!req.file){
+            const {imageUrl} = req.body;
+
+            if (!imageUrl){
                 return res.status(400).json({
                 success: false,
-                message: 'Image not provided.'
+                message: 'ImageUrl not provided.'
                 });
             }
-            const imageBase64 = req.file.buffer.toString('base64');
-            const imageDataUrl =`data:${req.file.mimetype};base64,${imageBase64}`;
-
+            
             const image: Image = {
-                imageData: imageDataUrl
+                imageUrl: imageUrl
             }
             const result = await this.imageService.detectObjects(image);
             return res.status(200).json({
@@ -39,18 +39,19 @@ export class ImageController implements IImageController{
 
     enhanceImage = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            if (!req.file){
+            const {imageUrl} = req.body;
+
+            if (!imageUrl){
                 return res.status(400).json({
                     success: false,
-                    message: 'Image not provided.'
+                    message: 'ImageUrl not provided.'
                 });
             }
-            const imageBase64 = req.file.buffer.toString('base64');
-            const imageDataUrl = `data:${req.file.mimetype};base64,${imageBase64}`;
 
             const image: Image = {
-                imageData: imageDataUrl
-            };
+                imageUrl: imageUrl
+            }
+
             const result = await this.imageService.enhanceImage(image);
             return res.status(200).json({
                 success: true,

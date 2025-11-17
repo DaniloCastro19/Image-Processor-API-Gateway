@@ -1,12 +1,12 @@
 
 /**
  * @typedef {object} Image
- * @property {string} imageData.required
+ * @property {string} imageUrl.required
  * @property {ImageMetadata} [metadata]
  */
 export interface Image {
     // imageId: string -> Must have
-    imageData: string; // Base64 img
+    imageUrl: string; // img url
     file?: {
         buffer: Buffer,
         mimeType: string,
