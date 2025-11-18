@@ -1,58 +1,38 @@
-generator client {
-  provider = "prisma-client-js"
+model User {
+  _id        String     @id @default(uuid())
+  username   String     @unique
+  email      String     @unique
+  password   String
+  created_at DateTime   @default(now())
+  projects   Project[]
+  imageRequests ImageRequest[]
 }
 
-datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+model Project {
+  _id      String    @id @default(uuid())
+  user_id  String
+  name     String
+  user     User      @relation(fields: [user_id], references: [_id], onDelete: Cascade, onUpdate: Cascade)
+  batches  Batch[]
 }
 
-model users {
-  id             String           @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
-  username       String           @unique(map: "username") @db.VarChar(255)
-  email          String           @unique(map: "email") @db.VarChar(255)
-  password       String           @db.VarChar(255)
-  created_at     DateTime?        @default(now()) @db.DateTime(0)
-  categories     categories[]
-  image_requests image_requests[]
-
-  @@map("users")
+model Batch {
+  _id        String    @id @default(uuid())
+  project_id String
+  created_at DateTime  @default(now())
+  operation  String?
+  project    Project   @relation(fields: [project_id], references: [_id], onDelete: Cascade, onUpdate: Cascade)
+  imageRequests ImageRequest[]
 }
 
-model categories {
-  id      String    @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
-  user_id String    @db.Char(36)
-  name    String    @db.VarChar(255)
-  batches batches[]
-  user    users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "categories_ibfk_1")
+model ImageRequest {
+  _id                 String   @id @default(uuid())
+  user_id             String
+  batch_id            String
+  signed_url          String
+  processing_metadata String?
+  timestamp           DateTime @default(now())
 
-  @@index([user_id], map: "idx_categories_user_id")
-  @@map("categories")
-}
-
-model batches {
-  id             String           @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
-  categorie_id   String           @db.Char(36)
-  created_at     DateTime?        @default(now()) @db.DateTime(0)
-  operation      String?          @db.VarChar(255)
-  categories     categories       @relation(fields: [categorie_id], references: [id], onDelete: Cascade, map: "batches_ibfk_1")
-  image_requests image_requests[]
-
-  @@index([categorie_id], map: "idx_batches_categorie_id")
-  @@map("batches")
-}
-
-model image_requests {
-  id                  String    @id @default(dbgenerated("(uuid())")) @map("_id") @db.Char(36)
-  user_id             String    @db.Char(36)
-  batche_id           String    @db.Char(36)
-  signed_url          String    @db.Text
-  processing_metadata String?   @db.Text
-  timestamp           DateTime? @default(now()) @db.DateTime(0)
-  user                users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "image_requests_ibfk_1")
-  batches             batches   @relation(fields: [batche_id], references: [id], onDelete: Cascade, map: "image_requests_ibfk_2")
-
-  @@index([user_id], map: "idx_image_requests_user_id")
-  @@index([batche_id], map: "idx_image_requests_batche_id")
-  @@map("image_requests")
+  user   User   @relation(fields: [user_id], references: [_id], onDelete: Cascade, onUpdate: Cascade)
+  batch  Batch  @relation(fields: [batch_id], references: [_id], onDelete: Cascade, onUpdate: Cascade)
 }
