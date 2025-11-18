@@ -13,6 +13,6 @@ export interface ImageRequestEntity {
     readonly userId: string;
     readonly batchId: string;
     readonly signedUrl: string;
-    readonly processingMetadata: string;
+    readonly processingMetadata: string | null;
     readonly timestamp: Date;
 }
