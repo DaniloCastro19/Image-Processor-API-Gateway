@@ -12,7 +12,7 @@
     "topic.prefix": "pixpro",
     
     "database.include.list": "pixpro_db",
-    "table.include.list": "pixpro_db.users,pixpro_db.categories,pixpro_db.batches,pixpro_db.image_requests",
+    "table.include.list": "pixpro_db.users,pixpro_db.projects,pixpro_db.batches,pixpro_db.image_requests",
     
     "snapshot.mode": "initial",
     "snapshot.locking.mode": "minimal",

@@ -1,6 +1,3 @@
-/*Is totally OBLIGATORY to have at least one register for each table to avoid empty topics, wich causes issues with Debezium and ksqlDB*/
-/*Database and Tables creation*/
-
 CREATE USER IF NOT EXISTS 'debezium'@'%' IDENTIFIED BY 'debezium';
 GRANT SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'debezium'@'%';
 FLUSH PRIVILEGES;
@@ -16,7 +13,7 @@ CREATE TABLE users (
     PRIMARY KEY (_id)
 );
 
-CREATE TABLE categories (
+CREATE TABLE projects (
     _id CHAR(36) NOT NULL DEFAULT (UUID()),
     user_id CHAR(36) NOT NULL,
     name VARCHAR(255) NOT NULL,
@@ -28,11 +25,11 @@ CREATE TABLE categories (
 
 CREATE TABLE batches (
     _id CHAR(36) NOT NULL DEFAULT (UUID()),
-    categorie_id CHAR(36) NOT NULL,
+    project_id CHAR(36) NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     operation VARCHAR(255),
     PRIMARY KEY (_id),
-    FOREIGN KEY (categorie_id) REFERENCES categories(_id)
+    FOREIGN KEY (project_id) REFERENCES projects(_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
@@ -40,7 +37,7 @@ CREATE TABLE batches (
 CREATE TABLE image_requests (
     _id CHAR(36) NOT NULL DEFAULT (UUID()),
     user_id CHAR(36) NOT NULL,
-    batche_id CHAR(36) NOT NULL,
+    batch_id CHAR(36) NOT NULL,
     signed_url TEXT NOT NULL,
     processing_metadata TEXT,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -48,12 +45,12 @@ CREATE TABLE image_requests (
     FOREIGN KEY (user_id) REFERENCES users(_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-    FOREIGN KEY (batche_id) REFERENCES batches(_id)
+    FOREIGN KEY (batch_id) REFERENCES batches(_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
 
-CREATE INDEX idx_categories_user_id ON categories(user_id);
-CREATE INDEX idx_batches_categorie_id ON batches(categorie_id);
+CREATE INDEX idx_projects_user_id ON projects(user_id);
+CREATE INDEX idx_batches_project_id ON batches(project_id);
 CREATE INDEX idx_image_requests_user_id ON image_requests(user_id);
-CREATE INDEX idx_image_requests_batche_id ON image_requests(batche_id);
+CREATE INDEX idx_image_requests_batch_id ON image_requests(batch_id);

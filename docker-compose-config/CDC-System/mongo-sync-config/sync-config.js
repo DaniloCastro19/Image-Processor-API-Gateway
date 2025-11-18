@@ -19,7 +19,7 @@ module.exports = function(syncManager) {
      * After:  { id: 1, user: { id: 5, name: "John", email: "..." }, status: "PENDING" }
      */
     syncManager.populate({
-        collection: 'categories',              // Collection to enrich
+        collection: 'projects',              // Collection to enrich
         localField: 'user_id',           // Field with the reference
         from: 'users',                   // Collection to lookup from
         foreignField: '_id',              // Match users.id
@@ -54,7 +54,7 @@ module.exports = function(syncManager) {
             }
         },
         target: {
-            collection: 'categories',
+            collection: 'projects',
             matchField: 'user._id',       // Match jobs where user.id = users.id
             embedPath: 'user'            // Update only the 'user' object
         }
