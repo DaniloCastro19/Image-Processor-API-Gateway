@@ -3,17 +3,20 @@ import type { ICategoryRepository } from "../../DomainLayer/interfaces/ICategory
 import type { IImageRequestRepository } from "../../DomainLayer/interfaces/IImageRequestRepository";
 import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository";
 
+import { prisma } from "../../InfrastructureLayer/adapters/PrismaClient";
 import { BatchPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/BatchPrismaRepository";
 import { CategoryPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/CategoryPrismaRepository";
 import { ImageRequestPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/ImageRequestPrismaRepository";
 import { UserPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/UserPrismaRepository";
-import { prisma } from "../../InfrastructureLayer/adapters/PrismaClient";
 
+import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService";
+import { connectMongo } from "../../InfrastructureLayer/adapters/MongoConnection";
 import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository";
 import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository";
 import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository";
 import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
-import { connectMongo } from "../../InfrastructureLayer/adapters/MongoConnection";
+import { AuthService } from "../services/AuthService";
+
 
 import { envs } from "../config/environments";
 import { ImageService } from "../services/ImageService";
@@ -34,6 +37,9 @@ export class ServiceContainer {
 
     private static imageService: ImageService | null = null;
 
+    private static authService: IAuthService | null = null;
+
+
     public static async initialize(): Promise<void> {
         await prisma.$connect();
         this.categoryWriteRepo = new CategoryPrismaRepository();
@@ -49,6 +55,10 @@ export class ServiceContainer {
 
         this.imageService = new ImageService();
         await this.imageService.init();
+
+        this.imageService = new ImageService();
+        this.authService = new AuthService(this.getUserCommandRepo());
+
     }
 
     // COMMAND REPOS (MySQL)
@@ -91,4 +101,9 @@ export class ServiceContainer {
         if (!this.imageService) throw new Error("Service container not initialized");
         return this.imageService;
     }
+    public static getAuthService(): IAuthService {
+        if (!this.authService) throw new Error("Service container not initialized");
+        return this.authService;
+    }
+
 }
