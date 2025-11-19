@@ -43,7 +43,7 @@ export async function bootstrap() {
     // Middlewares
     app.use(express.json())
     app.use(cors({
-        origin: '*'
+        origin: envs.CLIENT_HOST_URL
     }));
 
     // Routes

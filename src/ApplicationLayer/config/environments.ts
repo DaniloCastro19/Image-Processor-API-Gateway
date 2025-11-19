@@ -3,6 +3,7 @@ import env from 'env-var';
 
 export const envs = {
     KAFKA_BROKER_CONNECTION_STRING: env.get('KAFKA_BROKER_CONNECTION_STRING').default("localhost:19092").asString,
+    CLIENT_HOST_URL: env.get('CLIENT_HOST_URL').default("http://localhost:4200").asString,
     API_PORT: env.get('API_PORT').default(3000).asPortNumber,
     MYSQL_URL: process.env.DATABASE_URL ?? "",
     MONGO_URL: process.env.MONGO_URL ?? "mongodb://mongo:27017/pixpro_readmodel",
