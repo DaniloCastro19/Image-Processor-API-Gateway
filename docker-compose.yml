@@ -161,7 +161,10 @@ services:
     entrypoint: [
         "/bin/sh", 
         "-c", 
-        "apk update && apk add --no-cache curl jq bash && /tmp/register-connectors.sh"
+        "apk update && apk add --no-cache curl jq bash && 
+         sed -i 's/\\r$//' /tmp/register-connectors.sh &&
+         chmod +x /tmp/register-connectors.sh && 
+         /tmp/register-connectors.sh"
       ]
     depends_on:
       connect:
