@@ -1,17 +1,22 @@
-import express from 'express';
+import cors from 'cors';
+import express, { Request, Response } from 'express';
+import swaggerUi, { Options } from 'express-jsdoc-swagger';
+import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { envs } from './ApplicationLayer/config/environments';
 import { ServiceContainer } from './ApplicationLayer/shared/ServiceContainer';
 import { createImageRouter } from './PresentationLayer/routes/ImageRouter';
-import { Request, Response } from "express";
-import swaggerUi, { Options } from 'express-jsdoc-swagger';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import { envs } from './ApplicationLayer/config/environments';
-export const app = express();
-import cors from 'cors';
+
+import passport from "passport";
+import { configurePassport } from "./InfrastructureLayer/adapters/PassportConfig";
+import { createAuthRouter } from "./PresentationLayer/routes/AuthRouter";
+
 
 export async function bootstrap() {
     await ServiceContainer.initialize();
-    
+
+    configurePassport(ServiceContainer.getUserCommandRepo(), passport);
+
     const app = express();
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = dirname(__filename);
@@ -33,7 +38,7 @@ export async function bootstrap() {
             }
         ],
         apiDocsPath: './PresentationLayer/routes',
-         
+
         baseDir: __dirname,
         filesPattern: './**/*.ts'
     };
@@ -41,15 +46,16 @@ export async function bootstrap() {
     swaggerUi(app)(options);
 
     // Middlewares
-    app.use(express.json())
-    app.use(cors({
-        origin: '*'
-    }));
+    app.use(express.json());
+    app.use(cors({ origin: '*' }));
+    app.use(passport.initialize());
 
-    // Routes
     app.get("/", (req: Request, res: Response) => {
         res.send("API Healthy");
     });
+
+    app.use('/auth', createAuthRouter(ServiceContainer.getAuthService(), passport));
+
     app.use('/images', createImageRouter(ServiceContainer.getImageService()));
 
     return app;

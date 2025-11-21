@@ -6,6 +6,8 @@ export const envs = {
     API_PORT: env.get('API_PORT').default(3000).asPortNumber,
     MYSQL_URL: process.env.DATABASE_URL ?? "",
     MONGO_URL: process.env.MONGO_URL ?? "mongodb://mongo:27017/pixpro_readmodel",
+    JWT_SECRET: env.get("JWT_SECRET").default("test-jwt-secret").asString(),
+    JWT_EXPIRES_IN: env.get("JWT_EXPIRES_IN").default("1h").asString(),
 }
 
 export const IMAGE_PROCESSING_TOPICS = {
