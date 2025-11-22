@@ -1,17 +1,30 @@
 import { bootstrap } from "./app";
 import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 import { Express } from "express";
+import fs from 'fs';
+import https from "https";
+import WebSocketAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter";
+const options = {
+  key: fs.readFileSync('key.pem'),
+  cert: fs.readFileSync('cert.pem')
+};
 
 bootstrap().then((app: Express) => {
-        
-    const kafkaAdapter = KafkaAdapter.getInstance();
 
-    app.listen(3000, () => {
+    const server = https.createServer(options, app);
+    const kafkaAdapter = KafkaAdapter.getInstance();
+    const wsAdapter = WebSocketAdapter.getInstance();
+
+    wsAdapter.initialize(server);
+
+    server.listen(3000, () => {
         console.log("App running on port 3000");
+        console.log("WebSocket server initialized");
     });
 
     process.on('SIGINT', async () => {
         await kafkaAdapter.disconnect();
+        wsAdapter.shutdown();
         process.exit(0);
     }); 
 
