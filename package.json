@@ -15,7 +15,10 @@
     "prisma:pull": "prisma db pull --schema prisma/schema.prisma",
     "prisma:gen": "prisma generate --schema prisma/schema.prisma",
     "prisma:studio": "prisma studio --schema prisma/schema.prisma",
-    "pretest": "prisma generate"
+    "pretest": "prisma generate",
+    "asyncapi:validate": "npx @asyncapi/cli validate asyncapi.yaml",
+    "asyncapi:docs": "npx @asyncapi/generator asyncapi.yaml @asyncapi/html-template -o docs/",
+    "asyncapi:serve": "npx serve docs/ -p 8080"
   },
   "repository": {
     "type": "git",

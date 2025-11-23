@@ -10,3 +10,5 @@ prisma/migrations
 
 # cert and keys
 *.pem
+
+docs/
