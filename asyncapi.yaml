@@ -24,23 +24,6 @@ channels:
         $ref: '#/components/messages/NotificationMessage'
     description: Channel for subscribing to and receiving notifications
 
-# operations:
-#   subscribe:
-#     action: send
-#     channel:
-#       $ref: '#/channels/notifications'
-#     description: Subscribe to notifications
-#     messages:
-#       - $ref: '#/components/messages/SubscribeNotifications'
-  
-#   receiveNotifications:
-#     action: receive
-#     channel:
-#       $ref: '#/channels/notifications'
-#     description: Receive notification messages
-#     messages:
-#       - $ref: '#/components/messages/NotificationMessage'
-
 components:
   messages:
     SubscribeNotifications:
