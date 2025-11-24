@@ -4,6 +4,7 @@ import { ImageController } from "../controllers/ImageController";
 import { IImageService } from "../../DomainLayer/interfaces/IImageService";
 import { Image } from "../../DomainLayer/models/ImageEntity";
 import { DetectObjectResponse } from "../../DomainLayer/dtos/ImageDTOs";
+import { validateDetectRequest } from "../middleware/validators";
 
 export function createImageRouter(imageService: IImageService): Router {
 
@@ -18,7 +19,7 @@ export function createImageRouter(imageService: IImageService): Router {
      * @return {DetectObjectResponse} 200 - List of objects detected
      * @return {object} 500 - Error del servidor
     */
-    router.post('/detect', controller.detectObjects);
+    router.post('/detect', validateDetectRequest, controller.detectObjects);
 
     return router;
 }
