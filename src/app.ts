@@ -6,6 +6,10 @@ import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { envs } from './ApplicationLayer/config/environments';
+import cors from 'cors';
+import { buildCorsOptions } from './PresentationLayer/middleware/corsPolicy';
+import { requestLogger } from './PresentationLayer/middleware/requestLogger';
+import { createRateLimit, createConcurrencyLimit } from './PresentationLayer/middleware/rateLimit';
 
 export async function bootstrap() {
     await ServiceContainer.inittialize();
@@ -26,7 +30,7 @@ export async function bootstrap() {
         },
         servers: [
             {
-                url: `http://localhost${envs.API_PORT}`,
+                url: `http://localhost:${envs.API_PORT}`,
                 description: 'Development server'
             }
         ],
@@ -38,8 +42,11 @@ export async function bootstrap() {
 
     swaggerUi(app)(options);
 
-    // Middlewares
-    app.use(express.json())
+    app.use(express.json());
+    app.use(requestLogger);
+    app.use(cors(buildCorsOptions()));
+    app.use(createConcurrencyLimit(Number(process.env.MAX_CONCURRENT_REQUESTS ?? 50)));
+    app.use(createRateLimit(Number(process.env.RATE_LIMIT_WINDOW_MS ?? 60_000), Number(process.env.RATE_LIMIT_MAX ?? 100)));
 
     // Routes
     app.get("/", (req: Request, res: Response) => {
