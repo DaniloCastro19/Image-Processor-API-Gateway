@@ -1,136 +1,106 @@
-import { WebSocketServer, WebSocket } from "ws";
+import { Server, Socket } from "socket.io";
 import { Server as HttpServer } from "http";
 import { Server as HttpsServer } from "https";
+// import { NotificationService } from "src/ApplicationLayer/services/NotificationService";
+// import { NotificationResponse } from "src/DomainLayer/dtos/NotificationDTOs";
 
-export default class WebSocketAdapter {
-    private static instance: WebSocketAdapter;
-    private wss!: WebSocketServer;
-    private clients: Map<string, WebSocket> = new Map();
+export default class WebSocketServerAdapter {
+    private static instance: WebSocketServerAdapter;
+    private io!: Server;
+    // private notificationService!: NotificationService;
+    private connectedClients: Map<string, Socket> = new Map(); // socketId -> Socket
 
     private constructor() {}
 
-    public static getInstance(): WebSocketAdapter {
-        if (!WebSocketAdapter.instance) {
-            WebSocketAdapter.instance = new WebSocketAdapter();
+    public static getInstance(): WebSocketServerAdapter {
+        if (!WebSocketServerAdapter.instance) {
+            WebSocketServerAdapter.instance = new WebSocketServerAdapter();
         }
-        return WebSocketAdapter.instance;
+        return WebSocketServerAdapter.instance;
     }
 
-    public initialize(server: HttpServer | HttpsServer): void {
-        this.wss = new WebSocketServer({ server });
-        this.setupEventHandlers();
+    public async initialize(server: HttpServer | HttpsServer): Promise<void> {
+        // this.notificationService = new NotificationService();
+        // await this.notificationService.init();
+        this.io = new Server(server);
+
+        this.setupConnectionHandlers();
         console.log("WebSocket Server initialized");
     }
 
-    private setupEventHandlers(): void {
-        this.wss.on('connection', (ws: WebSocket) => {
-            const clientId = this.generateClientId();
-            this.clients.set(clientId, ws);
-            
-            console.log(`Client connected: ${clientId}`);
+    private setupConnectionHandlers(): void {
+        this.io.on("connection", (socket: Socket) => {
+            console.log(`Client connected: ${socket.id}`);
+            this.connectedClients.set(socket.id, socket);
 
-            ws.on('message', (data: Buffer) => {
-                this.handleMessage(clientId, data.toString());
+            // Handle client disconnection
+            socket.on("disconnect", () => {
+                console.log(`Client disconnected: ${socket.id}`);
+                this.connectedClients.delete(socket.id);
             });
 
-            ws.on('close', () => {
-                this.handleDisconnection(clientId);
+            // Handle processing status subscription
+            socket.on("subscribe_processing", (data: { requestId: string }) => {
+                console.log(`Client ${socket.id} subscribed to request: ${data.requestId}`);
+                socket.join(`request_${data.requestId}`);
+                socket.emit("subscription_confirmed", { 
+                    requestId: data.requestId,
+                    message: "Subscribed to processing updates"
+                });
             });
-
-            ws.on('error', (error) => {
-                this.handleError(clientId, error);
-            });
-
-            this.sendToClient(clientId, JSON.stringify({
-                type: 'welcome',
-                clientId,
-                message: 'Connected to WebSocket server'
-            }));
         });
     }
 
-    private handleMessage(clientId: string, data: string): void {
-        console.log(`Received from ${clientId}: ${data}`);
-        
+    // Send updates
+    public async sendProcessingUpdate(
+        requestId: string, 
+        status: 'processing' | 'success' | 'failed', 
+        message: string,
+        metadata?: Record<string, unknown>
+    ): Promise<void> {
         try {
-            const message = JSON.parse(data);
-            
-            switch (message.type) {
-                case 'subscribe_notifications':
-                    console.log("On subscribe notifications");
 
-                    this.handleSubscription(clientId);
-                    break;
-                default:
-                    // Message Echo
-                    this.sendToClient(clientId, JSON.stringify({
-                        type: 'echo',
-                        original: message,
-                        timestamp: new Date().toISOString()
-                    }));
-            }
+            // Send to clients subscribed
+            this.io.to(`request_${requestId}`).emit("processing_update", {
+                requestId,
+                status,
+                message,
+                metadata,
+                timestamp: new Date()
+            });
+
+            console.log(`Processing update sent for request ${requestId}: ${status}`);
         } catch (error) {
-            // If is not json make a simple echo
-            this.sendToClient(clientId, `Data: ${data}`);
-            this.handleError(clientId, error as Error)
+            console.error(`Error sending processing update for ${requestId}:`, error);
+            throw error;
         }
     }
 
-    private handleSubscription(clientId: string): void {
-        console.log(`Client ${clientId} subscribed to notifications`);
-        
-        this.sendToClient(clientId, JSON.stringify({
-            type: 'subscription_confirmed',
-            message: 'Successfully subscribed to notifications',
-            timestamp: new Date().toISOString()
-        }));
-    }
+    // Send to AI processor
+    // public async sendNotificationToProcessor(
+    //     socketId: string,
+    //     message: string
+    // ): Promise<NotificationResponse> {
+    //     const socket = this.connectedClients.get(socketId);
+    //     if (!socket) {
+    //         throw new Error(`Client ${socketId} not connected`);
+    //     }
 
-    private handleDisconnection(clientId: string): void {
-        console.log(`Client disconnected: ${clientId}`);
-        this.clients.delete(clientId);
-    }
+    //     return await this.notificationService.sendNotification({
+    //         socketId,
+    //         message
+    //     });
+    // }
 
-    private handleError(clientId: string, error: Error): void {
-        console.error(`WebSocket error for client ${clientId}:`, error);
-    }
-
-    // Public methods to send messages
-    public sendToClient(clientId: string, message: string): boolean {
-        const client = this.clients.get(clientId);
-        if (client && client.readyState === WebSocket.OPEN) {
-            client.send(message);
-            return true;
-        }
-        return false;
-    }
-
-    public broadcast(message: string): void {
-        this.clients.forEach((client) => {
-            if (client.readyState === WebSocket.OPEN) {
-                client.send(message);
-            }
-        });
-    }
-
-    public getConnectedClients(): string[] {
-        return Array.from(this.clients.keys());
+    public isClientConnected(socketId: string): boolean {
+        return this.connectedClients.has(socketId);
     }
 
     public shutdown(): void {
-        this.clients.forEach((client) => {
-            client.close();
-        });
-        this.clients.clear();
-        
-        if (this.wss) {
-            this.wss.close();
+        if (this.io) {
+            this.io.close();
+            this.connectedClients.clear();
+            console.log("WebSocket Server shut down");
         }
-        
-        console.log("WebSocket Server shut down");
-    }
-
-    private generateClientId(): string {
-        return `client_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }
 }

@@ -3,7 +3,7 @@ import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
 import { Express } from "express";
 import fs from 'fs';
 import https from "https";
-import WebSocketAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter";
+import WebSocketServerAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter";
 const options = {
   key: fs.readFileSync('key.pem'),
   cert: fs.readFileSync('cert.pem')
@@ -13,7 +13,7 @@ bootstrap().then((app: Express) => {
 
     const server = https.createServer(options, app);
     const kafkaAdapter = KafkaAdapter.getInstance();
-    const wsAdapter = WebSocketAdapter.getInstance();
+    const wsAdapter = WebSocketServerAdapter.getInstance();
 
     wsAdapter.initialize(server);
 

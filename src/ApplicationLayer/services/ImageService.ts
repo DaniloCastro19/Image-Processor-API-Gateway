@@ -7,9 +7,12 @@ import { IMAGE_RESPONSE_TOPICS } from "../config/environments";
 import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs";
 import { randomUUID } from "crypto";
 import { Image } from "../../DomainLayer/models/ImageEntity";
+import WebSocketServerAdapter from "src/InfrastructureLayer/adapters/WebSocketsAdapter";
 
 export class ImageService implements IImageService{
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();
+    private wsAdapter: WebSocketServerAdapter = WebSocketServerAdapter.getInstance();
+
     private producer!:Producer;
     private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
@@ -65,26 +68,81 @@ export class ImageService implements IImageService{
 
     async detectObjects(images: Image | Image []): Promise<DetectObjectResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
+        const requestId = randomUUID();
 
-        const request: DetectObjectsRequest = {
-            requestId: randomUUID(),
-            images: imageArray.map(img=> ({
-                imageUrl: img.imageUrl
-            }))
-        };
-        return await this.detectObjectsUseCase.execute(request);
+        try {
+            // Notify start of processing
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'processing', 
+                'Starting object detection'
+            );
+
+            const request: DetectObjectsRequest = {
+                requestId: requestId,
+                images: imageArray.map(img=> ({
+                    imageUrl: img.imageUrl
+                })
+            )};
+            const result = await this.detectObjectsUseCase.execute(request);
+            
+            // Notify sucess
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'success', 
+                'Object detection completed successfully'
+            );
+            return result;
+        
+        } catch (error) {
+            // Notify fail
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'failed', 
+                'Object detection failed',
+                { error: (error as Error).message }
+            );
+            throw error;
+        }
     }
 
     async enhanceImage(images: Image | Image []): Promise<EnhanceImageResponse> {
         
         const imageArray = Array.isArray(images) ? images : [images];
+        const requestId = randomUUID();
+        try {
+            // Notify start of processing
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'processing', 
+                'Starting image enhacenment'
+            );
+                
+            const request: EnhanceImageRequest = {
+                requestId: randomUUID(),
+                images: imageArray.map(img => ({
+                    imageUrl: img.imageUrl
+                }))
+            };
+            const result = await this.enhanceImageUseCase.execute(request);
 
-        const request: EnhanceImageRequest = {
-            requestId: randomUUID(),
-            images: imageArray.map(img => ({
-                imageUrl: img.imageUrl
-            }))
-        };
-        return await this.enhanceImageUseCase.execute(request);
+            // Notify sucess
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'success', 
+                'Image enhacenment completed successfully'
+            );
+            return result;
+
+        } catch (error) {
+            // Notify fail
+            await this.wsAdapter.sendProcessingUpdate(
+                requestId, 
+                'failed', 
+                'Image enhacenment failed',
+                { error: (error as Error).message }
+            );
+            throw error;
+        }
     }
 }

@@ -10,6 +10,11 @@ export const envs = {
     JWT_EXPIRES_IN: env.get("JWT_EXPIRES_IN").default("1h").asString(),
 }
 
+export const NOTIFICATIONS_TOPICS = {
+    NOTIFICATIONS_REQUEST: 'notification.request',
+    NOTIFICATIONS_RESPONSE: 'notification.response'
+}
+
 export const IMAGE_PROCESSING_TOPICS = {
     DETECT_OBJECTS: "image.detection.object.request",
     APPLY_EFFECTS: "image.apply.effects.request",
