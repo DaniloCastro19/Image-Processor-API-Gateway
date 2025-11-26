@@ -12,7 +12,6 @@ import WebSocketServerAdapter from "src/InfrastructureLayer/adapters/WebSocketsA
 export class ImageService implements IImageService{
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();
     private wsAdapter: WebSocketServerAdapter = WebSocketServerAdapter.getInstance();
-
     private producer!:Producer;
     private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
@@ -35,9 +34,9 @@ export class ImageService implements IImageService{
             this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
             this.enhanceImageUseCase = new EnhanceImage(this.producer, this.consumer);
 
-            // Unified consumer dispatcher: subscribe to response topics once
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS });
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE });
+            await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE });
 
             await this.consumer.run({
                 eachMessage: async ({ topic, message }) => {
@@ -50,6 +49,18 @@ export class ImageService implements IImageService{
                                 break;
                             case IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE:
                                 this.enhanceImageUseCase.handleResponse(payload);
+                                break;
+                            case IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE:
+                                // Resend via WS
+                                this.wsAdapter.sendProcessingUpdate(
+                                    payload.requestId,
+                                    payload.status,
+                                    payload.message,
+                                    {
+                                        progress: payload.progress,
+                                        ...payload.metadata
+                                    }
+                                );
                                 break;
                             default:
                                 break;
@@ -70,79 +81,24 @@ export class ImageService implements IImageService{
         const imageArray = Array.isArray(images) ? images : [images];
         const requestId = randomUUID();
 
-        try {
-            // Notify start of processing
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'processing', 
-                'Starting object detection'
-            );
-
-            const request: DetectObjectsRequest = {
-                requestId: requestId,
-                images: imageArray.map(img=> ({
-                    imageUrl: img.imageUrl
-                })
-            )};
-            const result = await this.detectObjectsUseCase.execute(request);
-            
-            // Notify sucess
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'success', 
-                'Object detection completed successfully'
-            );
-            return result;
-        
-        } catch (error) {
-            // Notify fail
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'failed', 
-                'Object detection failed',
-                { error: (error as Error).message }
-            );
-            throw error;
-        }
+        const request: DetectObjectsRequest = {
+            requestId: requestId,
+            images: imageArray.map(img=> ({
+                imageUrl: img.imageUrl
+            })
+        )};
+        return await this.detectObjectsUseCase.execute(request);
     }
 
     async enhanceImage(images: Image | Image []): Promise<EnhanceImageResponse> {
-        
         const imageArray = Array.isArray(images) ? images : [images];
         const requestId = randomUUID();
-        try {
-            // Notify start of processing
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'processing', 
-                'Starting image enhacenment'
-            );
-                
-            const request: EnhanceImageRequest = {
-                requestId: randomUUID(),
-                images: imageArray.map(img => ({
-                    imageUrl: img.imageUrl
-                }))
-            };
-            const result = await this.enhanceImageUseCase.execute(request);
-
-            // Notify sucess
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'success', 
-                'Image enhacenment completed successfully'
-            );
-            return result;
-
-        } catch (error) {
-            // Notify fail
-            await this.wsAdapter.sendProcessingUpdate(
-                requestId, 
-                'failed', 
-                'Image enhacenment failed',
-                { error: (error as Error).message }
-            );
-            throw error;
-        }
+        const request: EnhanceImageRequest = {
+            requestId: requestId,
+            images: imageArray.map(img => ({
+                imageUrl: img.imageUrl
+            }))
+        };
+        return await this.enhanceImageUseCase.execute(request);
     }
 }

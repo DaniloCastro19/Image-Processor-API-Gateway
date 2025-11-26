@@ -1,21 +1,10 @@
 export type NotificationStatus = 'processing' | 'success' | 'failed';
 
-export interface NotificationRequest {
+export interface ProcessingNotification {
     requestId: string;
-    userId?: string;
-    socketId: string;
+    status: 'processing' | 'success' | 'failed';
     message: string;
-    timestamp?: Date;
-}
-
-export interface NotificationResponse {
-    requestId: string;
-    status: NotificationStatus;
+    progress?: number;
     metadata?: Record<string, unknown>;
-}
-
-export interface BrokerPendingRequest<T> {
-    resolve: (value: T | PromiseLike<T>) => void;
-    reject: (reason?: unknown) => void;
-    timeout: number;
+    timestamp: string;
 }

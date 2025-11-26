@@ -1,13 +1,10 @@
 import { Server, Socket } from "socket.io";
 import { Server as HttpServer } from "http";
 import { Server as HttpsServer } from "https";
-// import { NotificationService } from "src/ApplicationLayer/services/NotificationService";
-// import { NotificationResponse } from "src/DomainLayer/dtos/NotificationDTOs";
 
 export default class WebSocketServerAdapter {
     private static instance: WebSocketServerAdapter;
     private io!: Server;
-    // private notificationService!: NotificationService;
     private connectedClients: Map<string, Socket> = new Map(); // socketId -> Socket
 
     private constructor() {}
@@ -20,12 +17,8 @@ export default class WebSocketServerAdapter {
     }
 
     public async initialize(server: HttpServer | HttpsServer): Promise<void> {
-        // this.notificationService = new NotificationService();
-        // await this.notificationService.init();
         this.io = new Server(server);
-
         this.setupConnectionHandlers();
-        console.log("WebSocket Server initialized");
     }
 
     private setupConnectionHandlers(): void {
@@ -40,7 +33,7 @@ export default class WebSocketServerAdapter {
             });
 
             // Handle processing status subscription
-            socket.on("subscribe_processing", (data: { requestId: string }) => {
+            socket.on("subscribe_updates", (data: { requestId: string }) => {
                 console.log(`Client ${socket.id} subscribed to request: ${data.requestId}`);
                 socket.join(`request_${data.requestId}`);
                 socket.emit("subscription_confirmed", { 
@@ -52,14 +45,13 @@ export default class WebSocketServerAdapter {
     }
 
     // Send updates
-    public async sendProcessingUpdate(
+    public sendProcessingUpdate(
         requestId: string, 
         status: 'processing' | 'success' | 'failed', 
         message: string,
         metadata?: Record<string, unknown>
-    ): Promise<void> {
+    ): void {
         try {
-
             // Send to clients subscribed
             this.io.to(`request_${requestId}`).emit("processing_update", {
                 requestId,
@@ -68,29 +60,13 @@ export default class WebSocketServerAdapter {
                 metadata,
                 timestamp: new Date()
             });
-
-            console.log(`Processing update sent for request ${requestId}: ${status}`);
+            const progress = metadata?.progress ? `(${metadata.progress}%)` : '';
+            console.log(`WebSocket update for ${requestId}: ${status} ${progress}`);
         } catch (error) {
             console.error(`Error sending processing update for ${requestId}:`, error);
             throw error;
         }
     }
-
-    // Send to AI processor
-    // public async sendNotificationToProcessor(
-    //     socketId: string,
-    //     message: string
-    // ): Promise<NotificationResponse> {
-    //     const socket = this.connectedClients.get(socketId);
-    //     if (!socket) {
-    //         throw new Error(`Client ${socketId} not connected`);
-    //     }
-
-    //     return await this.notificationService.sendNotification({
-    //         socketId,
-    //         message
-    //     });
-    // }
 
     public isClientConnected(socketId: string): boolean {
         return this.connectedClients.has(socketId);
