@@ -56,7 +56,7 @@ export class ServiceContainer {
         this.imageService = new ImageService();
         await this.imageService.init();
 
-        this.imageService = new ImageService();
+        
         this.authService = new AuthService(this.getUserCommandRepo());
 
     }
