@@ -20,4 +20,5 @@ export const IMAGE_RESPONSE_TOPICS = {
     DETECT_OBJECTS: "image.detection.object.response",
     APPLY_EFFECTS: "image.apply.effects.response",
     ENHACE_IMAGE: "image.enhace.response",
+    NOTIFICATIONS_RESPONSE: 'image.processing.notifications'
 }

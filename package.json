@@ -15,7 +15,11 @@
     "prisma:pull": "prisma db pull --schema prisma/schema.prisma",
     "prisma:gen": "prisma generate --schema prisma/schema.prisma",
     "prisma:studio": "prisma studio --schema prisma/schema.prisma",
-    "pretest": "prisma generate"
+    "pretest": "prisma generate",
+    "asyncapi:validate": "npx @asyncapi/cli validate asyncapi.yaml",
+    "asyncapi:docs": "npx @asyncapi/generator asyncapi.yaml @asyncapi/html-template -o docs/",
+    "asyncapi:serve": "npx serve docs/ -p 8080",
+    "docs": "npm run asyncapi:validate && npm run asyncapi:docs"
   },
   "repository": {
     "type": "git",
@@ -41,6 +45,7 @@
     "@types/passport-local": "^1.0.38",
     "@types/supertest": "^6.0.3",
     "@types/swagger-ui-express": "^4.1.8",
+    "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^8.46.0",
     "@typescript-eslint/parser": "^8.46.0",
     "dotenv-cli": "^10.0.0",
@@ -74,6 +79,8 @@
     "mysql2": "^3.15.3",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
-    "swagger-ui-express": "^5.0.1"
+    "socket.io": "^4.8.1",
+    "swagger-ui-express": "^5.0.1",
+    "ws": "^8.18.3"
   }
 }

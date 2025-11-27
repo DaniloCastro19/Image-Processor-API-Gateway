@@ -7,3 +7,8 @@ coverage
 .vscode
 /src/generated/prisma
 prisma/migrations
+
+# cert and keys
+*.pem
+
+docs/

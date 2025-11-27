@@ -6,6 +6,7 @@ stages:
   - build-image
   - push
   - sync
+  - asyncapi
 
 
 workflow:
@@ -200,3 +201,17 @@ sync-develop:
     - git pull origin develop --rebase
     - git merge origin/main --no-edit
     - git push origin develop -o ci.skip
+
+asyncapi-validation:
+  stage: asyncapi
+  image: node:22
+  before_script:
+    - npm ci
+  script:
+    - npm run docs
+  artifacts:
+    paths:
+      - docs/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"

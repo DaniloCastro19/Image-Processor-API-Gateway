@@ -1,0 +1,81 @@
+asyncapi: 3.0.0
+info:
+  title: PixPro Notifications API
+  version: 1.0.0
+  description: WebSocket API for real-time notifications subscription
+
+servers:
+  production:
+    host: wss://api.pixpro.com
+    protocol: wss
+    description: Production WebSocket server
+  development:
+    host: wss://localhost:3000
+    protocol: wss
+    description: Development WebSocket server
+
+channels:
+  notifications:
+    address: /notifications
+    messages:
+      subscribe:
+        $ref: '#/components/messages/SubscribeNotifications'
+      notification:
+        $ref: '#/components/messages/NotificationMessage'
+    description: Channel for subscribing to and receiving notifications
+
+components:
+  messages:
+    SubscribeNotifications:
+      name: SubscribeNotifications
+      title: Subscribe to Notifications
+      summary: Client subscribes to receive notifications
+      payload:
+        type: object
+        required:
+          - type
+          - userId
+        properties:
+          type:
+            type: string
+            const: subscribe_notifications
+            description: Message type identifier
+          userId:
+            type: string
+            description: Unique user identifier
+            example: "user_12345"
+          filters:
+            type: object
+            description: Optional filters for notifications
+            properties:
+              categories:
+                type: array
+                items:
+                  type: string
+                example: ["image_processing"]
+
+    NotificationMessage:
+      name: NotificationMessage
+      title: Notification Message
+      summary: Real-time notification sent to subscribed clients
+      payload:
+        type: object
+        required:
+          - type
+          - message
+          - timestamp
+        properties:
+          type:
+            type: string
+            enum: [processing_progress, processing_complete, processing_error]
+            description: Type of notification
+          message:
+            type: string
+            description: Notification content
+          data:
+            type: object
+            description: Additional notification data
+          timestamp:
+            type: string
+            format: date-time
+            description: When the notification was generated

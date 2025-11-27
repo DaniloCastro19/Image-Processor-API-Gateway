@@ -18,6 +18,8 @@ describe("ImageService", () => {
     let mockEnhanceImageUseCase: { execute: jest.Mock};
 
     // !: If entity is extended this must be extended
+
+    const mockRequestId = "example-request-id-123";
     const mockImage: Image = {
         imageUrl: "img1",
         metadata: {
@@ -121,7 +123,7 @@ describe("ImageService", () => {
 
         expect(SendImageForDetection.DetectObjects).toHaveBeenCalledWith(mockProducer, mockConsumer);
 
-        const result = await imageService.detectObjects(mockImage);
+        const result = await imageService.detectObjects(mockRequestId, mockImage);
 
         // !: Carefull her, if entity change or is extended, you must apply those changes here
         expect(mockDetectObjectsUseCase.execute).toHaveBeenCalledWith({
@@ -143,7 +145,7 @@ describe("ImageService", () => {
         mockDetectObjectsUseCase.execute.mockResolvedValue(mockResponse);
 
         // Pass single image (not array), service should convert to array
-        const result = await imageService.detectObjects(mockImage);
+        const result = await imageService.detectObjects(mockRequestId, mockImage);
 
         // !: Carefull her, if entity change or is extended, you must apply those changes here
         expect(mockDetectObjectsUseCase.execute).toHaveBeenCalledWith({
@@ -175,7 +177,7 @@ describe("ImageService", () => {
 
         mockDetectObjectsUseCase.execute.mockRejectedValue(new Error("Error: Kafka connection failed"))
 
-        await expect(imageService.detectObjects(mockImage)).rejects.toThrow();
+        await expect(imageService.detectObjects(mockRequestId, mockImage)).rejects.toThrow();
     });
 
     // Tests for enhanceImage method
@@ -193,7 +195,7 @@ describe("ImageService", () => {
 
             expect(SendImageForEnhancement.EnhanceImage).toHaveBeenCalledWith(mockProducer, mockConsumer);
 
-            const result = await imageService.enhanceImage(mockImage);
+            const result = await imageService.enhanceImage(mockRequestId, mockImage);
 
             // !: Careful here, if entity change or is extended, you must apply those changes here
             expect(mockEnhanceImageUseCase.execute).toHaveBeenCalledWith({
@@ -215,7 +217,7 @@ describe("ImageService", () => {
             mockEnhanceImageUseCase.execute.mockResolvedValue(mockEnhanceResponse);
 
             // Pass single image (not array), service should convert to array
-            const result = await imageService.enhanceImage(mockImage);
+            const result = await imageService.enhanceImage(mockRequestId, mockImage);
 
             // !: Careful here, if entity change or is extended, you must apply those changes here
             expect(mockEnhanceImageUseCase.execute).toHaveBeenCalledWith({
@@ -236,7 +238,7 @@ describe("ImageService", () => {
 
             mockEnhanceImageUseCase.execute.mockRejectedValue(new Error("Error: Enhancement service failed"))
 
-            await expect(imageService.enhanceImage(mockImage)).rejects.toThrow();
+            await expect(imageService.enhanceImage(mockRequestId, mockImage)).rejects.toThrow();
         });
     });
 

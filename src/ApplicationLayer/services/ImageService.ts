@@ -5,11 +5,12 @@ import { EnhanceImage } from "../../ApplicationLayer/useCases/broker/SendImageFo
 import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter";
 import { IMAGE_RESPONSE_TOPICS } from "../config/environments";
 import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs";
-import { randomUUID } from "crypto";
 import { Image } from "../../DomainLayer/models/ImageEntity";
+import WebSocketServerAdapter from "src/InfrastructureLayer/adapters/WebSocketsAdapter";
 
 export class ImageService implements IImageService{
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();
+    private wsAdapter: WebSocketServerAdapter = WebSocketServerAdapter.getInstance();
     private producer!:Producer;
     private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
@@ -32,9 +33,9 @@ export class ImageService implements IImageService{
             this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
             this.enhanceImageUseCase = new EnhanceImage(this.producer, this.consumer);
 
-            // Unified consumer dispatcher: subscribe to response topics once
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS });
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE });
+            await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE });
 
             await this.consumer.run({
                 eachMessage: async ({ topic, message }) => {
@@ -47,6 +48,18 @@ export class ImageService implements IImageService{
                                 break;
                             case IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE:
                                 this.enhanceImageUseCase.handleResponse(payload);
+                                break;
+                            case IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE:
+                                // Resend via WS
+                                this.wsAdapter.sendProcessingUpdate(
+                                    payload.requestId,
+                                    payload.status,
+                                    payload.message,
+                                    {
+                                        progress: payload.progress,
+                                        ...payload.metadata
+                                    }
+                                );
                                 break;
                             default:
                                 break;
@@ -63,24 +76,22 @@ export class ImageService implements IImageService{
         
     }
 
-    async detectObjects(images: Image | Image []): Promise<DetectObjectResponse> {
+    async detectObjects(requestId:string, images: Image | Image []): Promise<DetectObjectResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
 
         const request: DetectObjectsRequest = {
-            requestId: randomUUID(),
+            requestId: requestId,
             images: imageArray.map(img=> ({
                 imageUrl: img.imageUrl
-            }))
-        };
+            })
+        )};
         return await this.detectObjectsUseCase.execute(request);
     }
 
-    async enhanceImage(images: Image | Image []): Promise<EnhanceImageResponse> {
-        
+    async enhanceImage(requestId:string, images: Image | Image []): Promise<EnhanceImageResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
-
         const request: EnhanceImageRequest = {
-            requestId: randomUUID(),
+            requestId: requestId,
             images: imageArray.map(img => ({
                 imageUrl: img.imageUrl
             }))

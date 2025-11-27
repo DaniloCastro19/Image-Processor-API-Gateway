@@ -20,6 +20,7 @@ describe("ImageController", () => {
     let mockJson: jest.Mock;
     let mockStatus: jest.Mock;
 
+    const mockRequestId = "example-request-id-123";
     const mockImageUrl: string = "https://expample.com/test.jpg";
 
     // !: If entity is extended this must be extended
@@ -57,6 +58,7 @@ describe("ImageController", () => {
 
         mockRequest = {
             body: {
+                requestId: mockRequestId,
                 imageUrl: mockImageUrl
             }
         }
@@ -93,7 +95,7 @@ describe("ImageController", () => {
             imageUrl: mockImageUrl
         };
         
-        expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
+        expect(mockImageService.detectObjects).toHaveBeenCalledWith(mockRequestId, expectedImage);
         expect(mockStatus).toHaveBeenCalledWith(200);
         expect(mockJson).toHaveBeenCalledWith({
             success: true,
@@ -105,7 +107,7 @@ describe("ImageController", () => {
 
     // Edge case
     it('return 400 when no file is provided', async () => {
-        mockRequest.body = {};
+        mockRequest.body = {requestId: mockRequestId};
 
         await imageController.detectObjects(
             mockRequest as Request,
@@ -115,7 +117,7 @@ describe("ImageController", () => {
         
         expect(mockJson).toHaveBeenCalledWith({
             success: false,
-            message: "ImageUrl not provided."
+            message: "ImageUrl or requestId not provided."
         });
         expect(mockNext).not.toHaveBeenCalled();
     });
@@ -135,7 +137,7 @@ describe("ImageController", () => {
             imageUrl: mockImageUrl
         }
         
-        expect(mockImageService.detectObjects).toHaveBeenCalledWith(expectedImage);
+        expect(mockImageService.detectObjects).toHaveBeenCalledWith(mockRequestId, expectedImage);
         expect(mockNext).toHaveBeenCalledWith(serviceError);
         expect(mockStatus).toHaveBeenCalledWith(500);
         expect(mockJson).toHaveBeenCalledWith({
@@ -157,7 +159,7 @@ describe("ImageController", () => {
             imageUrl: mockImageUrl
         };
         
-        expect(mockImageService.enhanceImage).toHaveBeenCalledWith(expectedImage);
+        expect(mockImageService.enhanceImage).toHaveBeenCalledWith(mockRequestId, expectedImage);
         expect(mockStatus).toHaveBeenCalledWith(200);
         expect(mockJson).toHaveBeenCalledWith({
             success: true,
@@ -167,7 +169,7 @@ describe("ImageController", () => {
     });
 
     it('return 400 when no imageUrl is provided for enhanceImage', async () => {
-        mockRequest.body = {};
+        mockRequest.body = {requestId: mockRequestId};
 
         await imageController.enhanceImage(
             mockRequest as Request,
@@ -178,7 +180,7 @@ describe("ImageController", () => {
         expect(mockStatus).toHaveBeenCalledWith(400);
         expect(mockJson).toHaveBeenCalledWith({
             success: false,
-            message: 'ImageUrl not provided.'
+            message: 'ImageUrl or requestId not provided.'
         });
         expect(mockImageService.enhanceImage).not.toHaveBeenCalled();
     });
