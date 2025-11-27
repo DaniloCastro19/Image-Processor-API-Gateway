@@ -5,7 +5,6 @@ import { EnhanceImage } from "../../ApplicationLayer/useCases/broker/SendImageFo
 import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter";
 import { IMAGE_RESPONSE_TOPICS } from "../config/environments";
 import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs";
-import { randomUUID } from "crypto";
 import { Image } from "../../DomainLayer/models/ImageEntity";
 import WebSocketServerAdapter from "src/InfrastructureLayer/adapters/WebSocketsAdapter";
 
@@ -77,9 +76,8 @@ export class ImageService implements IImageService{
         
     }
 
-    async detectObjects(images: Image | Image []): Promise<DetectObjectResponse> {
+    async detectObjects(requestId:string, images: Image | Image []): Promise<DetectObjectResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
-        const requestId = randomUUID();
 
         const request: DetectObjectsRequest = {
             requestId: requestId,
@@ -90,9 +88,8 @@ export class ImageService implements IImageService{
         return await this.detectObjectsUseCase.execute(request);
     }
 
-    async enhanceImage(images: Image | Image []): Promise<EnhanceImageResponse> {
+    async enhanceImage(requestId:string, images: Image | Image []): Promise<EnhanceImageResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
-        const requestId = randomUUID();
         const request: EnhanceImageRequest = {
             requestId: requestId,
             images: imageArray.map(img => ({

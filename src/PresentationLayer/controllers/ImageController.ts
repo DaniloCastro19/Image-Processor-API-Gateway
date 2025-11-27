@@ -11,19 +11,19 @@ export class ImageController implements IImageController{
     
     detectObjects = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            const {imageUrl} = req.body;
+            const {requestId, imageUrl} = req.body;
 
-            if (!imageUrl){
+            if (!imageUrl || !requestId){
                 return res.status(400).json({
                 success: false,
-                message: 'ImageUrl not provided.'
+                message: 'ImageUrl or requestId not provided.'
                 });
             }
             
             const image: Image = {
                 imageUrl: imageUrl
             }
-            const result = await this.imageService.detectObjects(image);
+            const result = await this.imageService.detectObjects(requestId, image);
             return res.status(200).json({
                 success: true,
                 data: result
@@ -39,12 +39,12 @@ export class ImageController implements IImageController{
 
     enhanceImage = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            const {imageUrl} = req.body;
+            const {requestId, imageUrl} = req.body;
 
-            if (!imageUrl){
+            if (!imageUrl || !requestId){
                 return res.status(400).json({
                     success: false,
-                    message: 'ImageUrl not provided.'
+                    message: 'ImageUrl or requestId not provided.'
                 });
             }
 
@@ -52,7 +52,7 @@ export class ImageController implements IImageController{
                 imageUrl: imageUrl
             }
 
-            const result = await this.imageService.enhanceImage(image);
+            const result = await this.imageService.enhanceImage(requestId, image);
             return res.status(200).json({
                 success: true,
                 data: result
