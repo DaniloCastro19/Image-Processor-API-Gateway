@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS healthdb;
+USE healthdb;
+CREATE TABLE IF NOT EXISTS healthcheck (id INT PRIMARY KEY, ok INT);
+INSERT IGNORE INTO healthcheck VALUES (1, 1);
