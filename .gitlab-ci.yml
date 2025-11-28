@@ -74,20 +74,12 @@ prepare-transpile:
 
 test-app:
   stage: test
-  image: docker:24.0
-  services:
-    - name: docker:24.0-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: $DOCKER_HOST_TCP
-    DOCKER_TLS_CERTDIR: ""
-  dependencies:
-    - prepare-transpile
+  image: node:22
+  before_script:
+    - npm ci
+    - npm run prisma:gen
   script:
-    - docker build --target builder -t local-builder .
-    - docker create --name temp-container local-builder
-    - docker cp temp-container:/app/coverage ./coverage
-    - docker rm temp-container
+    - npm run test -- --coverage
   artifacts:
     paths:
       - coverage/
