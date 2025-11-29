@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { ImageController } from "../controllers/ImageController";
-import { IImageService } from "../../DomainLayer/interfaces/IImageService";
+import { ImageController } from "../controllers/ImageController.js";
+import { IImageService } from "../../DomainLayer/interfaces/IImageService.js";
 
 export function createImageRouter(imageService: IImageService): Router {
 

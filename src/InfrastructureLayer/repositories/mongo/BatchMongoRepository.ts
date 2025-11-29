@@ -1,6 +1,6 @@
-import type { IBatchRepository } from "../../../DomainLayer/interfaces/IBatchRepository";
-import type { BatchEntity } from "../../../DomainLayer/models/BatchEntity";
-import { BatchModel } from "../../schemas/Batch";
+import type { IBatchRepository } from "../../../DomainLayer/interfaces/IBatchRepository.js";
+import type { BatchEntity } from "../../../DomainLayer/models/BatchEntity.js";
+import { BatchModel } from "../../schemas/Batch.js";
 
 export class BatchMongoRepository implements IBatchRepository {
     async create(input: Omit<BatchEntity, "id">): Promise<BatchEntity> {

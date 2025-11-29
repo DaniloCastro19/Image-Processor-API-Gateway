@@ -1,6 +1,6 @@
-import type { IUserRepository } from "../../../DomainLayer/interfaces/IUserRepository";
-import type { UserEntity } from "../../../DomainLayer/models/UserEntity";
-import { prisma } from "../../adapters/PrismaClient";
+import type { IUserRepository } from "../../../DomainLayer/interfaces/IUserRepository.js";
+import type { UserEntity } from "../../../DomainLayer/models/UserEntity.js";
+import { prisma } from "../../adapters/PrismaClient.js";
 export class UserPrismaRepository implements IUserRepository {
     async create(input: Omit<UserEntity, "id" | "createdAt">): Promise<UserEntity> {
         const u = await prisma.users.create({

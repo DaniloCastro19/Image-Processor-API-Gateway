@@ -2,8 +2,8 @@ import type {
     LoginUserResponse,
     RegisterUserRequest,
     RegisterUserResponse,
-} from "../dtos/AuthDTOs";
-import type { UserEntity } from "../models/UserEntity";
+} from "../dtos/AuthDTOs.js";
+import type { UserEntity } from "../models/UserEntity.js";
 
 export interface IAuthService {
     register(input: RegisterUserRequest): Promise<RegisterUserResponse>;

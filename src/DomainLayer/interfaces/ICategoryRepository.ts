@@ -1,4 +1,4 @@
-import type { CategoryEntity } from "../models/CategoryEntity";
+import type { CategoryEntity } from "../models/CategoryEntity.js";
 
 export interface ICategoryRepository {
     create(input: Omit<CategoryEntity, "id">): Promise<CategoryEntity>;

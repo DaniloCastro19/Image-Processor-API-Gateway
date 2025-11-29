@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
 import type { PassportStatic } from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository";
-import type { UserEntity } from "../../DomainLayer/models/UserEntity";
+import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository.js";
+import type { UserEntity } from "../../DomainLayer/models/UserEntity.js";
 
 export function configurePassport(userRepo: IUserRepository, passport: PassportStatic): void {
     passport.use(

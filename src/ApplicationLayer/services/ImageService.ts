@@ -1,12 +1,12 @@
 import { Consumer, Producer } from "kafkajs";
-import { IImageService } from "../../DomainLayer/interfaces/IImageService";
-import { DetectObjects } from "../../ApplicationLayer/useCases/broker/SendImageForDetection";
-import { EnhanceImage } from "../../ApplicationLayer/useCases/broker/SendImageForEnhancement";
-import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter";
-import { IMAGE_RESPONSE_TOPICS } from "../config/environments";
-import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs";
-import { Image } from "../../DomainLayer/models/ImageEntity";
-import WebSocketServerAdapter from "src/InfrastructureLayer/adapters/WebSocketsAdapter";
+import { IImageService } from "../../DomainLayer/interfaces/IImageService.js";
+import { DetectObjects } from "../../ApplicationLayer/useCases/broker/SendImageForDetection.js";
+import { EnhanceImage } from "../../ApplicationLayer/useCases/broker/SendImageForEnhancement.js";
+import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter.js";
+import { IMAGE_RESPONSE_TOPICS } from "../config/environments.js";
+import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs.js";
+import { Image } from "../../DomainLayer/models/ImageEntity.js";
+import WebSocketServerAdapter from "../../InfrastructureLayer/adapters/WebSocketsAdapter.js";
 
 export class ImageService implements IImageService{
     private kafkaAdapter: KafkaAdapter = KafkaAdapter.getInstance();

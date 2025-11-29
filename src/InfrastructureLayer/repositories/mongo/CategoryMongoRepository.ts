@@ -1,6 +1,6 @@
-import type { ICategoryRepository } from "../../../DomainLayer/interfaces/ICategoryRepository";
-import type { CategoryEntity } from "../../../DomainLayer/models/CategoryEntity";
-import { CategoryModel } from "../../schemas/Category";
+import type { ICategoryRepository } from "../../../DomainLayer/interfaces/ICategoryRepository.js";
+import type { CategoryEntity } from "../../../DomainLayer/models/CategoryEntity.js";
+import { CategoryModel } from "../../schemas/Category.js";
 
 export class CategoryMongoRepository implements ICategoryRepository {
     async create(input: Omit<CategoryEntity, "id">): Promise<CategoryEntity> {

@@ -3,12 +3,12 @@ import type {
     LoginUserResponse,
     RegisterUserRequest,
     RegisterUserResponse,
-} from "../../DomainLayer/dtos/AuthDTOs";
-import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService";
-import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository";
-import type { UserEntity } from "../../DomainLayer/models/UserEntity";
-import { JwtAdapter } from "../../InfrastructureLayer/adapters/JwtAdapter";
-import { envs } from "../config/environments";
+} from "../../DomainLayer/dtos/AuthDTOs.js";
+import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService.js";
+import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository.js";
+import type { UserEntity } from "../../DomainLayer/models/UserEntity.js";
+import { JwtAdapter } from "../../InfrastructureLayer/adapters/JwtAdapter.js";
+import { envs } from "../config/environments.js";
 
 export class AuthService implements IAuthService {
     constructor(
