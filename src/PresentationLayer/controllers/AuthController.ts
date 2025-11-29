@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
-import { asyncHandler } from "../../ApplicationLayer/shared/AsyncHandler";
-import type { RegisterUserRequest } from "../../DomainLayer/dtos/AuthDTOs";
-import type { IAuthController } from "../../DomainLayer/interfaces/IAuthController";
-import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService";
-import type { UserEntity } from "../../DomainLayer/models/UserEntity";
+import { asyncHandler } from "../../ApplicationLayer/shared/AsyncHandler.js";
+import type { RegisterUserRequest } from "../../DomainLayer/dtos/AuthDTOs.js";
+import type { IAuthController } from "../../DomainLayer/interfaces/IAuthController.js";
+import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService.js";
+import type { UserEntity } from "../../DomainLayer/models/UserEntity.js";
 
 export class AuthController implements IAuthController {
     constructor(private readonly authService: IAuthService) { }

@@ -1,4 +1,4 @@
-import { Image } from "../models/ImageEntity";
+import { Image } from "../models/ImageEntity.js";
 
 // Object Detection
 export interface DetectObjectsRequest {

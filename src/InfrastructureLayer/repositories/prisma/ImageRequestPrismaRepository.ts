@@ -1,6 +1,6 @@
-import type { IImageRequestRepository } from "../../../DomainLayer/interfaces/IImageRequestRepository";
-import type { ImageRequestEntity } from "../../../DomainLayer/models/ImageRequestEntity";
-import { prisma } from "../../adapters/PrismaClient";
+import type { IImageRequestRepository } from "../../../DomainLayer/interfaces/IImageRequestRepository.js";
+import type { ImageRequestEntity } from "../../../DomainLayer/models/ImageRequestEntity.js";
+import { prisma } from "../../adapters/PrismaClient.js";
 
 type ImageRequestPrismaRow = {
     id: string;

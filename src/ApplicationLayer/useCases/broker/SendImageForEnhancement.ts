@@ -1,6 +1,6 @@
 import { Consumer, Producer } from "kafkajs";
-import { IMAGE_PROCESSING_TOPICS } from "../../config/environments";
-import { EnhanceImageResponse, EnhanceImageRequest, BrokerPendingRequest } from "../../../DomainLayer/dtos/ImageDTOs";
+import { IMAGE_PROCESSING_TOPICS } from "../../config/environments.js";
+import { EnhanceImageResponse, EnhanceImageRequest, BrokerPendingRequest } from "../../../DomainLayer/dtos/ImageDTOs.js";
 
 export class EnhanceImage {
 

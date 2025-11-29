@@ -1,6 +1,6 @@
-import type { IUserRepository } from "../../../DomainLayer/interfaces/IUserRepository";
-import type { UserEntity } from "../../../DomainLayer/models/UserEntity";
-import { UserModel } from "../../schemas/User";
+import type { IUserRepository } from "../../../DomainLayer/interfaces/IUserRepository.js";
+import type { UserEntity } from "../../../DomainLayer/models/UserEntity.js";
+import { UserModel } from "../../schemas/User.js";
 
 export class UserMongoRepository implements IUserRepository {
     async create(): Promise<UserEntity> {

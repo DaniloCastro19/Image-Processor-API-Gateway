@@ -1,6 +1,6 @@
-import type { IBatchRepository } from "../../../DomainLayer/interfaces/IBatchRepository";
-import type { BatchEntity } from "../../../DomainLayer/models/BatchEntity";
-import { prisma } from "../../adapters/PrismaClient";
+import type { IBatchRepository } from "../../../DomainLayer/interfaces/IBatchRepository.js";
+import type { BatchEntity } from "../../../DomainLayer/models/BatchEntity.js";
+import { prisma } from "../../adapters/PrismaClient.js";
 
 type BatchPrismaRow = {
     id: string;

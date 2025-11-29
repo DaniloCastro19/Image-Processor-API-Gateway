@@ -1,6 +1,6 @@
-import type { IImageRequestRepository } from "../../../DomainLayer/interfaces/IImageRequestRepository";
-import type { ImageRequestEntity } from "../../../DomainLayer/models/ImageRequestEntity";
-import { ImageRequestModel } from "../../schemas/ImageRequest";
+import type { IImageRequestRepository } from "../../../DomainLayer/interfaces/IImageRequestRepository.js";
+import type { ImageRequestEntity } from "../../../DomainLayer/models/ImageRequestEntity.js";
+import { ImageRequestModel } from "../../schemas/ImageRequest.js";
 
 type MongoImageRequestDoc = {
     id: string;

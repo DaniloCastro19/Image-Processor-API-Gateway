@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { PassportStatic } from "passport";
-import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService";
-import { AuthController } from "../controllers/AuthController";
+import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService.js";
+import { AuthController } from "../controllers/AuthController.js";
 
 export function createAuthRouter(
     authService: IAuthService,

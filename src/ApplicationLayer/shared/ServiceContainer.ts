@@ -1,25 +1,25 @@
-import type { IBatchRepository } from "../../DomainLayer/interfaces/IBatchRepository";
-import type { ICategoryRepository } from "../../DomainLayer/interfaces/ICategoryRepository";
-import type { IImageRequestRepository } from "../../DomainLayer/interfaces/IImageRequestRepository";
-import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository";
+import type { IBatchRepository } from "../../DomainLayer/interfaces/IBatchRepository.js";
+import type { ICategoryRepository } from "../../DomainLayer/interfaces/ICategoryRepository.js";
+import type { IImageRequestRepository } from "../../DomainLayer/interfaces/IImageRequestRepository.js";
+import type { IUserRepository } from "../../DomainLayer/interfaces/IUserRepository.js";
 
-import { prisma } from "../../InfrastructureLayer/adapters/PrismaClient";
-import { BatchPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/BatchPrismaRepository";
-import { CategoryPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/CategoryPrismaRepository";
-import { ImageRequestPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/ImageRequestPrismaRepository";
-import { UserPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/UserPrismaRepository";
+import { prisma } from "../../InfrastructureLayer/adapters/PrismaClient.js";
+import { BatchPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/BatchPrismaRepository.js";
+import { CategoryPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/CategoryPrismaRepository.js";
+import { ImageRequestPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/ImageRequestPrismaRepository.js";
+import { UserPrismaRepository } from "../../InfrastructureLayer/repositories/prisma/UserPrismaRepository.js";
 
-import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService";
-import { connectMongo } from "../../InfrastructureLayer/adapters/MongoConnection";
-import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository";
-import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository";
-import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository";
-import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository";
-import { AuthService } from "../services/AuthService";
+import type { IAuthService } from "../../DomainLayer/interfaces/IAuthService.js";
+import { connectMongo } from "../../InfrastructureLayer/adapters/MongoConnection.js";
+import { BatchMongoRepository } from "../../InfrastructureLayer/repositories/mongo/BatchMongoRepository.js";
+import { CategoryMongoRepository } from "../../InfrastructureLayer/repositories/mongo/CategoryMongoRepository.js";
+import { ImageRequestMongoRepository } from "../../InfrastructureLayer/repositories/mongo/ImageRequestMongoRepository.js";
+import { UserMongoRepository } from "../../InfrastructureLayer/repositories/mongo/UserMongoRepository.js";
+import { AuthService } from "../services/AuthService.js";
 
 
-import { envs } from "../config/environments";
-import { ImageService } from "../services/ImageService";
+import { envs } from "../config/environments.js";
+import { ImageService } from "../services/ImageService.js";
 
 export class ServiceContainer {
 

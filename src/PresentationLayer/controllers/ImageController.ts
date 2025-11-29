@@ -1,8 +1,8 @@
-import { asyncHandler } from "../../ApplicationLayer/shared/AsyncHandler";
-import { IImageService } from "../../DomainLayer/interfaces/IImageService";
+import { asyncHandler } from "../../ApplicationLayer/shared/AsyncHandler.js";
+import { IImageService } from "../../DomainLayer/interfaces/IImageService.js";
 import { NextFunction, Request, Response } from "express";
-import { IImageController } from "../../DomainLayer/interfaces/IImageController";
-import { Image } from "../../DomainLayer/models/ImageEntity";
+import { IImageController } from "../../DomainLayer/interfaces/IImageController.js";
+import { Image } from "../../DomainLayer/models/ImageEntity.js";
 
 export class ImageController implements IImageController{
 

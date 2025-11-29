@@ -1,4 +1,4 @@
-import type { UserEntity } from "../models/UserEntity";
+import type { UserEntity } from "../models/UserEntity.js";
 
 export interface IUserRepository {
     create(input: Omit<UserEntity, "id" | "createdAt">): Promise<UserEntity>;

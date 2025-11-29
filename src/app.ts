@@ -4,12 +4,12 @@ import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { envs } from './ApplicationLayer/config/environments';
-import { ServiceContainer } from './ApplicationLayer/shared/ServiceContainer';
-import { createImageRouter } from './PresentationLayer/routes/ImageRouter';
+import { ServiceContainer } from './ApplicationLayer/shared/ServiceContainer.js';
+import { createImageRouter } from './PresentationLayer/routes/ImageRouter.js';
 
 import passport from "passport";
-import { configurePassport } from "./InfrastructureLayer/adapters/PassportConfig";
-import { createAuthRouter } from "./PresentationLayer/routes/AuthRouter";
+import { configurePassport } from "./InfrastructureLayer/adapters/PassportConfig.js";
+import { createAuthRouter } from "./PresentationLayer/routes/AuthRouter.js";
 
 
 export async function bootstrap() {

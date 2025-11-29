@@ -1,4 +1,4 @@
-import type { BatchEntity } from "../models/BatchEntity";
+import type { BatchEntity } from "../models/BatchEntity.js";
 
 export interface IBatchRepository {
     create(input: Omit<BatchEntity, "id">): Promise<BatchEntity>;

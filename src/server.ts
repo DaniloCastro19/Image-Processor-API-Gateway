@@ -1,9 +1,9 @@
 import { bootstrap } from "./app.js";
-import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter";
+import KafkaAdapter from "./InfrastructureLayer/adapters/KafkaAdapter.js";
 import { Express } from "express";
 import fs from 'fs';
 import https from "https";
-import WebSocketServerAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter";
+import WebSocketServerAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter.js";
 const options = {
   key: fs.readFileSync('key.pem'),
   cert: fs.readFileSync('cert.pem')

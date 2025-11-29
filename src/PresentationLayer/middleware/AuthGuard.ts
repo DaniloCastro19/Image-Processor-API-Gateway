@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { envs } from "../../ApplicationLayer/config/environments";
-import { JwtAdapter, JwtPayload } from "../../InfrastructureLayer/adapters/JwtAdapter";
+import { envs } from "../../ApplicationLayer/config/environments.js";
+import { JwtAdapter, JwtPayload } from "../../InfrastructureLayer/adapters/JwtAdapter.js";
 
 export interface AuthenticatedRequest extends Request {
     user: JwtPayload;

@@ -1,4 +1,4 @@
-import type { ImageRequestEntity } from "../models/ImageRequestEntity";
+import type { ImageRequestEntity } from "../models/ImageRequestEntity.js";
 export interface IImageRequestRepository {
     create(input: Omit<ImageRequestEntity, "id">): Promise<ImageRequestEntity>;
     findById(id: string): Promise<ImageRequestEntity | null>;
