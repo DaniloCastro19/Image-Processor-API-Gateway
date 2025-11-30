@@ -32,5 +32,18 @@ export function createImageRouter(imageService: IImageService): Router {
     */
     router.post('/enhance', controller.enhanceImage);
 
+    /**
+     * POST /images/enhance
+     * @summary Apply filters using AI processor.
+     * @tags Image
+     * @consumes multipart/form-data
+     * @param {number} request.body.required - Request  ID
+     * @param {Image} request.body.required - Image file to process - supported formats: jpeg, png.
+     * @return {EnhanceImageResponse} 200 - Success response
+     * @return {object} 400 - No image provided
+     * @return {object} 500 - Server error
+    */
+    router.post('/filter', controller.applyFilterToImage);
+
     return router;
 }

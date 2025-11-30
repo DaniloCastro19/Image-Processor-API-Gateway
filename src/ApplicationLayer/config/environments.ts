@@ -12,13 +12,13 @@ export const envs = {
 
 export const IMAGE_PROCESSING_TOPICS = {
     DETECT_OBJECTS: "image.detection.object.request",
-    APPLY_EFFECTS: "image.apply.effects.request",
+    APPLY_FILTERS: "image.filter.style.request",
     ENHACE_IMAGE: "image.enhace.request",
 }
 
 export const IMAGE_RESPONSE_TOPICS = {
     DETECT_OBJECTS: "image.detection.object.response",
-    APPLY_EFFECTS: "image.apply.effects.response",
+    APPLY_FILTERS: "image.filter.style.response",
     ENHACE_IMAGE: "image.enhace.response",
     NOTIFICATIONS_RESPONSE: 'image.processing.notifications'
 }

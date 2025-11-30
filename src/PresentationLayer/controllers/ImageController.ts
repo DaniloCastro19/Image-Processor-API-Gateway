@@ -65,4 +65,35 @@ export class ImageController implements IImageController{
             });
         }
     });
+
+    applyFilterToImage = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+        try{
+            const {requestId, imageUrl} = req.body;
+
+            if (!imageUrl || !requestId){
+                return res.status(400).json({
+                    success: false,
+                    message: 'ImageUrl or requestId not provided.'
+                });
+            }
+
+            const image: Image = {
+                imageUrl: imageUrl
+            }
+
+            const style: string = req.body.style || "";
+
+            const result = await this.imageService.applyFilterToImage(requestId, style, image);
+            return res.status(200).json({
+                success: true,
+                data: result
+            });
+        } catch(error) {
+            next(error);
+            return res.status(500).json({
+                success: false,
+                message: (error instanceof Error ? error.message : String(error))
+            });
+        }
+    });
 }
