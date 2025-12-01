@@ -18,12 +18,38 @@ export class AuthController implements IAuthController {
             });
         }
 
-        const result = await this.authService.register(body);
+        try {
+            const result = await this.authService.register(body);
 
-        return res.status(201).json({
-            success: true,
-            data: result,
-        });
+            return res.status(201).json({
+                success: true,
+                data: result,
+            });
+        } catch (error) {
+
+            if (error instanceof Error) {
+                if (error.message === "Email is already in use") {
+                    return res.status(409).json({
+                        success: false,
+                        message: error.message,
+                        code: "EMAIL_IN_USE",
+                    });
+                }
+
+                if (error.message === "Username is already in use") {
+                    return res.status(409).json({
+                        success: false,
+                        message: error.message,
+                        code: "USERNAME_IN_USE",
+                    });
+                }
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
     });
 
     login = asyncHandler(async (req: Request, res: Response) => {
@@ -33,14 +59,24 @@ export class AuthController implements IAuthController {
             return res.status(401).json({
                 success: false,
                 message: "Invalid credentials",
+                code: "INVALID_CREDENTIALS",
             });
         }
 
-        const result = await this.authService.login(user);
+        try {
+            const result = await this.authService.login(user);
 
-        return res.status(200).json({
-            success: true,
-            data: result,
-        });
+            return res.status(200).json({
+                success: true,
+                data: result,
+            });
+        } catch (error) {
+            console.error("Error in AuthController.login", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
     });
 }
