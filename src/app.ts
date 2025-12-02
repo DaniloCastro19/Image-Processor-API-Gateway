@@ -10,6 +10,7 @@ import { createImageRouter } from './PresentationLayer/routes/ImageRouter.js';
 import passport from "passport";
 import { configurePassport } from "./InfrastructureLayer/adapters/PassportConfig.js";
 import { createAuthRouter } from "./PresentationLayer/routes/AuthRouter.js";
+import { logger } from "./InfrastructureLayer/logging/logger.js";
 
 
 export async function bootstrap() {
@@ -49,6 +50,11 @@ export async function bootstrap() {
     app.use(express.json());
     app.use(cors({ origin: '*' }));
     app.use(passport.initialize());
+
+    app.use((req, res, next) => {
+        logger.http(`${req.method} ${req.url}`);
+        next();
+    });
 
     app.get("/", (req: Request, res: Response) => {
         res.send("API Healthy");
