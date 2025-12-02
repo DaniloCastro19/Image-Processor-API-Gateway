@@ -3,7 +3,7 @@ import express, { Request, Response } from 'express';
 import swaggerUi, { Options } from 'express-jsdoc-swagger';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { envs } from './ApplicationLayer/config/environments';
+import { envs } from './ApplicationLayer/config/environments.js';
 import { ServiceContainer } from './ApplicationLayer/shared/ServiceContainer.js';
 import { createImageRouter } from './PresentationLayer/routes/ImageRouter.js';
 
