@@ -4,6 +4,8 @@ import { Express } from "express";
 import fs from 'fs';
 import https from "https";
 import WebSocketServerAdapter from "./InfrastructureLayer/adapters/WebSocketsAdapter.js";
+import { logger } from "./InfrastructureLayer/logging/logger.js";
+
 const options = {
   key: fs.readFileSync('key.pem'),
   cert: fs.readFileSync('cert.pem')
@@ -18,8 +20,8 @@ bootstrap().then((app: Express) => {
     wsAdapter.initialize(server);
 
     server.listen(3000, () => {
-        console.log("App running on port 3000");
-        console.log("WebSocket server initialized");
+        logger.info("App running on port 3000");
+        logger.info("WebSocket server initialized");
     });
 
     process.on('SIGINT', async () => {

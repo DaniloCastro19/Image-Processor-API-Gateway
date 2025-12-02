@@ -12,3 +12,5 @@ prisma/migrations
 *.pem
 
 docs/
+
+logs/
