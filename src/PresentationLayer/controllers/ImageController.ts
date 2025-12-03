@@ -68,7 +68,7 @@ export class ImageController implements IImageController{
 
     applyFilterToImage = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
         try{
-            const {requestId, imageUrl} = req.body;
+            const {requestId, imageUrl, style} = req.body;
 
             if (!imageUrl || !requestId){
                 return res.status(400).json({
@@ -81,8 +81,8 @@ export class ImageController implements IImageController{
                 imageUrl: imageUrl
             }
 
-            const style: string = req.body.style || "";
-
+            //const style: string = req.body.style || "";
+            console.log(`Applying filter style: ${style} to image: ${imageUrl}`);
             const result = await this.imageService.applyFilterToImage(requestId, style, image);
             return res.status(200).json({
                 success: true,
