@@ -27,7 +27,7 @@ export class ApplyFilterToImage {
             const timeout = setTimeout(() => {
                 this.pendingRequests.delete(request.requestId);
                 reject(new Error('Processing timeout: No response from AI Processor'));
-            }, 30000);
+            }, 60000);
             this.pendingRequests.set(request.requestId, {resolve, reject, timeout})
         
             this.producer.send({

@@ -106,7 +106,7 @@ export class ImageService implements IImageService{
         return await this.enhanceImageUseCase.execute(request);
     }
 
-    async applyFilterToImage(requestId:string, filterStyle:string, images: Image | Image []): Promise<EnhanceImageResponse> {
+    async applyFilterToImage(requestId:string, filterStyle:string, images: Image | Image []): Promise<ApplyFilterToImageResponse> {
         const imageArray = Array.isArray(images) ? images : [images];
         const request: ApplyFilterToImageRequest = {
             requestId: requestId,
@@ -115,6 +115,6 @@ export class ImageService implements IImageService{
             })),
             style: filterStyle
         };
-        return await this.enhanceImageUseCase.execute(request);
+        return await this.applyFilterUseCase.execute(request);
     }
 }
