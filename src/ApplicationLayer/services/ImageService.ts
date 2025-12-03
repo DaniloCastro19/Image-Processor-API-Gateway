@@ -2,9 +2,10 @@ import { Consumer, Producer } from "kafkajs";
 import { IImageService } from "../../DomainLayer/interfaces/IImageService.js";
 import { DetectObjects } from "../../ApplicationLayer/useCases/broker/SendImageForDetection.js";
 import { EnhanceImage } from "../../ApplicationLayer/useCases/broker/SendImageForEnhancement.js";
+import { ApplyFilterToImage } from "../../ApplicationLayer/useCases/broker/SendImageForApplyFilter.js";
 import KafkaAdapter from "../../InfrastructureLayer/adapters/KafkaAdapter.js";
 import { IMAGE_RESPONSE_TOPICS } from "../config/environments.js";
-import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest } from "../../DomainLayer/dtos/ImageDTOs.js";
+import { DetectObjectResponse, DetectObjectsRequest, EnhanceImageResponse, EnhanceImageRequest, ApplyFilterToImageRequest, ApplyFilterToImageResponse } from "../../DomainLayer/dtos/ImageDTOs.js";
 import { Image } from "../../DomainLayer/models/ImageEntity.js";
 import WebSocketServerAdapter from "../../InfrastructureLayer/adapters/WebSocketsAdapter.js";
 
@@ -15,6 +16,7 @@ export class ImageService implements IImageService{
     private consumer!:Consumer;
     private detectObjectsUseCase!: DetectObjects;
     private enhanceImageUseCase!: EnhanceImage;
+    private applyFilterUseCase!: ApplyFilterToImage;
 
     constructor() {}
     
@@ -32,9 +34,11 @@ export class ImageService implements IImageService{
             // Initialize Use Cases
             this.detectObjectsUseCase = new DetectObjects(this.producer, this.consumer);
             this.enhanceImageUseCase = new EnhanceImage(this.producer, this.consumer);
+            this.applyFilterUseCase = new ApplyFilterToImage(this.producer, this.consumer);
 
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.DETECT_OBJECTS });
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE });
+            await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.APPLY_FILTERS });
             await this.consumer.subscribe({ topic: IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE });
 
             await this.consumer.run({
@@ -48,6 +52,9 @@ export class ImageService implements IImageService{
                                 break;
                             case IMAGE_RESPONSE_TOPICS.ENHACE_IMAGE:
                                 this.enhanceImageUseCase.handleResponse(payload);
+                                break;
+                            case IMAGE_RESPONSE_TOPICS.APPLY_FILTERS:
+                                this.applyFilterUseCase.handleResponse(payload);
                                 break;
                             case IMAGE_RESPONSE_TOPICS.NOTIFICATIONS_RESPONSE:
                                 // Resend via WS
@@ -97,5 +104,17 @@ export class ImageService implements IImageService{
             }))
         };
         return await this.enhanceImageUseCase.execute(request);
+    }
+
+    async applyFilterToImage(requestId:string, filterStyle:string, images: Image | Image []): Promise<ApplyFilterToImageResponse> {
+        const imageArray = Array.isArray(images) ? images : [images];
+        const request: ApplyFilterToImageRequest = {
+            requestId: requestId,
+            images: imageArray.map(img => ({
+                imageUrl: img.imageUrl
+            })),
+            style: filterStyle
+        };
+        return await this.applyFilterUseCase.execute(request);
     }
 }
