@@ -1,4 +1,4 @@
-import type { IProjectReadRepository } from "../../../../../ApplicationLayer/interfaces/repositories/read/IProjectReadRepository";
+import type { IProjectReadRepository } from "../../../../interfaces/repositories/read/IProjectReadRepository";
 import { GetProjectsByUserQuery } from "../GetProjectsByUserQuery";
 
 export class GetProjectsByUserQueryHandler {
